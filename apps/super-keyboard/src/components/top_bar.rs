@@ -1,9 +1,8 @@
-//! The bar above the preview: layer, the Vietnamese switch, profile picker and
-//! panel buttons.
+//! The app header: brand, active layer, language switches and profile picker.
 
 use dioxus::prelude::*;
 
-use crate::state::{AppState, Panel};
+use crate::state::AppState;
 
 #[component]
 pub fn TopBar() -> Element {
@@ -24,8 +23,6 @@ pub fn TopBar() -> Element {
         let keyboard = state.keyboard.keyboard.read();
         (keyboard.layer().name.clone(), keyboard.layer_index() == 0)
     };
-    let settings_open = (state.panel)() == Panel::Settings;
-    let calculator_open = (state.panel)() == Panel::Calculator;
     let vi = state.config.read().settings.vietnamese;
     let vi_title = if vi.enabled {
         format!(
@@ -56,68 +53,54 @@ pub fn TopBar() -> Element {
                     span { class: "brand-caption", "Keyboard for code" }
                 }
             }
-            button {
-                class: "status",
-                aria_label: "Layer {layer}",
-                title: if on_base { "The base layer" } else { "Back to the base layer" },
-                disabled: on_base,
-                onclick: move |_| state.keyboard.show_base_layer(),
-                "{layer}"
-            }
-            button {
-                class: "lang-toggle",
-                role: "switch",
-                aria_checked: vi.enabled,
-                aria_label: "Vietnamese typing",
-                title: "{vi_title}",
-                onclick: move |_| state.toggle_vietnamese(),
-                span { class: "lang-code", if vi.enabled { "VI" } else { "EN" } }
-                span { class: "lang-method", "{vi.method.label()}" }
-            }
-            button {
-                class: "lang-toggle",
-                role: "switch",
-                aria_checked: ja.enabled,
-                aria_label: "Japanese typing",
-                title: "{ja_title}",
-                onclick: move |_| state.toggle_japanese(),
-                span { class: "lang-code", if ja.enabled { "JA" } else { "ja" } }
-                span { class: "lang-method", "{ja.script.label()}" }
-            }
-            select {
-                class: "profile-picker",
-                aria_label: "Profile",
-                onchange: move |evt| state.select_profile(evt.value()),
-                for (name, title) in profiles {
-                    option {
-                        key: "{name}",
-                        value: "{name}",
-                        selected: name == active,
-                        "{title}"
+            div { class: "topbar-controls",
+                button {
+                    class: "layer-indicator",
+                    aria_label: "Layer {layer}",
+                    title: if on_base { "The base layer" } else { "Return to the base layer" },
+                    disabled: on_base,
+                    onclick: move |_| state.keyboard.show_base_layer(),
+                    span { class: "layer-led", aria_hidden: "true" }
+                    span { class: "layer-copy",
+                        span { class: "layer-caption", "LAYER" }
+                        span { class: "layer-name", "{layer}" }
                     }
                 }
-            }
-            div { class: "bar-actions", role: "group", aria_label: "Tools and settings",
                 button {
-                    class: "bar-button",
-                    aria_pressed: calculator_open,
-                    aria_label: "Calculator",
-                    onclick: move |_| state.toggle_panel(Panel::Calculator),
-                    "Calculator"
+                    class: "lang-toggle",
+                    role: "switch",
+                    aria_checked: vi.enabled,
+                    aria_label: "Vietnamese typing",
+                    title: "{vi_title}",
+                    onclick: move |_| state.toggle_vietnamese(),
+                    span { class: "lang-code", if vi.enabled { "VI" } else { "EN" } }
+                    span { class: "lang-method", "{vi.method.label()}" }
                 }
                 button {
-                    class: "bar-button",
-                    aria_pressed: settings_open,
-                    aria_label: "Settings",
-                    onclick: move |_| state.toggle_panel(Panel::Settings),
-                    if settings_open { "Done" } else { "Settings" }
+                    class: "lang-toggle",
+                    role: "switch",
+                    aria_checked: ja.enabled,
+                    aria_label: "Japanese typing",
+                    title: "{ja_title}",
+                    onclick: move |_| state.toggle_japanese(),
+                    span { class: "lang-code", if ja.enabled { "JA" } else { "ja" } }
+                    span { class: "lang-method", "{ja.script.label()}" }
                 }
-                button {
-                    class: "bar-button",
-                    aria_label: "Clear preview",
-                    title: "Clear preview",
-                    onclick: move |_| state.keyboard.clear_preview(),
-                    "Clear"
+                label { class: "profile-control",
+                    span { "PROFILE" }
+                    select {
+                        class: "profile-picker",
+                        aria_label: "Profile",
+                        onchange: move |evt| state.select_profile(evt.value()),
+                        for (name, title) in profiles {
+                            option {
+                                key: "{name}",
+                                value: "{name}",
+                                selected: name == active,
+                                "{title}"
+                            }
+                        }
+                    }
                 }
             }
         }

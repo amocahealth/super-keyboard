@@ -72,6 +72,24 @@ pub fn SettingsPanel() -> Element {
 
     rsx! {
         section { class: "settings", aria_label: "Settings",
+            header { class: "panel-heading settings-heading",
+                div {
+                    p { class: "eyebrow", "MAKE IT YOURS" }
+                    h1 { class: "panel-title", "Settings" }
+                    p { class: "panel-subtitle", "Fine-tune your layout, languages, and look." }
+                }
+                span {
+                    class: if save_error.is_some() { "autosave-badge error" } else { "autosave-badge" },
+                    span { class: "autosave-dot", aria_hidden: "true" }
+                    if save_error.is_some() {
+                        "Save needs attention"
+                    } else if settings_file.is_some() {
+                        "Saved automatically"
+                    } else {
+                        "Session only"
+                    }
+                }
+            }
             nav { class: "tabs", role: "tablist",
                 for t in Tab::ALL {
                     button {
@@ -93,7 +111,7 @@ pub fn SettingsPanel() -> Element {
                 Tab::Profiles => rsx! { ProfilesEditor {} },
             }
             footer { class: "settings-footer",
-                if let Some(error) = save_error {
+                if let Some(error) = &save_error {
                     p { class: "save-status error", role: "alert", "{error}" }
                 } else if let Some(file) = settings_file {
                     p { class: "save-status", "Saved to " code { "{file}" } }

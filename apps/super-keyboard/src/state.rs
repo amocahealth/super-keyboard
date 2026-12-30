@@ -270,15 +270,10 @@ impl AppState {
         });
     }
 
-    pub fn toggle_panel(&mut self, panel: Panel) {
-        let next = if *self.panel.peek() == panel {
-            Panel::Preview
-        } else {
-            panel
-        };
-        self.panel.set(next);
+    pub fn select_panel(&mut self, panel: Panel) {
+        self.panel.set(panel);
         self.keyboard
-            .set_calculator_active(next == Panel::Calculator);
+            .set_calculator_active(panel == Panel::Calculator);
     }
 
     /// Brings the keyboard in line with the configuration.

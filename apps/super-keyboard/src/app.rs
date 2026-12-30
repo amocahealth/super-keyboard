@@ -4,7 +4,7 @@ use dioxus::prelude::*;
 use super_keyboard_config::{Align, Settings};
 
 use crate::{
-    components::{Calculator, KeyboardView, Notices, Preview, SettingsPanel, TopBar},
+    components::{Calculator, KeyboardView, Notices, Preview, SettingsPanel, TopBar, WorkspaceNav},
     state::{AppEnv, AppState, Panel},
     style, watch,
 };
@@ -34,12 +34,19 @@ pub fn App() -> Element {
             style { {css} }
             TopBar {}
             Notices {}
-            match (state.panel)() {
-                Panel::Preview => rsx! { Preview {} },
-                Panel::Settings => rsx! { SettingsPanel {} },
-                Panel::Calculator => rsx! { Calculator {} },
+            div { class: "workspace-shell",
+                WorkspaceNav {}
+                main { class: "workspace-main",
+                    div { class: "workspace-panel",
+                        match (state.panel)() {
+                            Panel::Preview => rsx! { Preview {} },
+                            Panel::Settings => rsx! { SettingsPanel {} },
+                            Panel::Calculator => rsx! { Calculator {} },
+                        }
+                    }
+                    KeyboardView {}
+                }
             }
-            KeyboardView {}
         }
     }
 }
@@ -95,6 +102,11 @@ mod tests {
         assert!(html.contains("Super Keyboard"), "{html}");
         assert!(html.contains("Calculator"), "{html}");
         assert!(html.contains("Settings"), "{html}");
+        assert!(html.contains("Main navigation"), "{html}");
+        assert!(html.contains("Offline by design"), "{html}");
+        assert!(html.contains("Your writing space"), "{html}");
+        assert!(html.contains("Ready when you are"), "{html}");
+        assert!(html.contains(r#"aria-label="Clear preview""#), "{html}");
         assert!(!html.contains("AMOCA"), "{html}");
         assert!(html.contains(r#"<span class="label">q</span>"#), "{html}");
         assert!(html.contains(r#"aria-label="Layer base""#), "{html}");

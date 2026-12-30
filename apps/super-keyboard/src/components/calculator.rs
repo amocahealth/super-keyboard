@@ -45,111 +45,131 @@ pub fn Calculator() -> Element {
 
     rsx! {
         section { class: "calculator", aria_label: "Calculator",
-            nav { class: "calculator-modes", role: "tablist", aria_label: "Calculator mode",
-                for tab in Mode::ALL {
-                    button {
-                        key: "{tab.label()}",
-                        class: "calculator-mode",
-                        role: "tab",
-                        aria_selected: mode() == tab,
-                        onclick: move |_| {
-                            mode.set(tab);
-                            result.set(None);
-                        },
-                        "{tab.label()}"
+            header { class: "panel-heading calculator-heading",
+                div {
+                    p { class: "eyebrow", "OFFLINE TOOL" }
+                    h1 { class: "panel-title", "Calculator" }
+                    p { class: "panel-subtitle", "Explore expressions, data, units, and real equations." }
+                }
+                span { class: "offline-badge",
+                    span { class: "privacy-dot", aria_hidden: "true" }
+                    "Runs locally"
+                }
+            }
+            div { class: "calculator-card",
+                nav { class: "calculator-modes", role: "tablist", aria_label: "Calculator mode",
+                    for tab in Mode::ALL {
+                        button {
+                            key: "{tab.label()}",
+                            class: "calculator-mode",
+                            role: "tab",
+                            aria_selected: mode() == tab,
+                            onclick: move |_| {
+                                mode.set(tab);
+                                result.set(None);
+                            },
+                            "{tab.label()}"
+                        }
                     }
                 }
-            }
-            p { class: "calculator-help",
-                match mode() {
-                    Mode::Scientific => "Type or tap keys: 2pi, sqrt(9), sin(pi/2), sind(90), log(100), 5!.",
-                    Mode::Statistics => "Enter comma-separated data, for example 2, 4, 4, 8.",
-                    Mode::Units => "Enter a value and units, for example 12 km to mi.",
-                    Mode::Algebra => "Simplify expressions, differentiate, or solve real linear/quadratic equations.",
+                p { class: "calculator-help",
+                    match mode() {
+                        Mode::Scientific => "Type or tap keys: 2pi, sqrt(9), sin(pi/2), sind(90), log(100), 5!.",
+                        Mode::Statistics => "Enter comma-separated data, for example 2, 4, 4, 8.",
+                        Mode::Units => "Enter a value and units, for example 12 km to mi.",
+                        Mode::Algebra => "Simplify expressions, differentiate, or solve real linear/quadratic equations.",
+                    }
                 }
-            }
-            input {
-                class: "calculator-input",
-                r#type: "text",
-                value: "{expression}",
-                aria_label: "Calculator expression",
-                placeholder: "Enter an expression",
-                oninput: move |event| calculator_input.set(event.value()),
-            }
-            if mode() == Mode::Algebra {
-                label { class: "calculator-variable",
-                    "Variable"
+                label { class: "calculator-expression-field",
+                    span { class: "calculator-field-label", "Expression" }
                     input {
+                        id: "calculator-expression",
+                        class: "calculator-input",
                         r#type: "text",
-                        value: "{variable}",
-                        aria_label: "Symbolic variable",
-                        maxlength: 12,
-                        oninput: move |event| variable.set(event.value()),
-                    }
-                }
-            }
-            div { class: "calculator-actions",
-                if mode() != Mode::Algebra {
-                    button {
-                        class: "bar-button",
-                        onclick: move |_| result.set(Some(calculate(
-                            mode(),
-                            "evaluate",
-                            &state.keyboard.calculator_input.peek(),
-                            &variable.peek(),
-                        ))),
-                        "Calculate"
+                        value: "{expression}",
+                        aria_label: "Calculator expression",
+                        placeholder: "Try 2pi + sqrt(16)",
+                        oninput: move |event| calculator_input.set(event.value()),
                     }
                 }
                 if mode() == Mode::Algebra {
-                    button {
-                        class: "bar-button",
-                        onclick: move |_| result.set(Some(calculate(
-                            mode(),
-                            "simplify",
-                            &state.keyboard.calculator_input.peek(),
-                            &variable.peek(),
-                        ))),
-                        "Simplify"
-                    }
-                    button {
-                        class: "bar-button",
-                        onclick: move |_| result.set(Some(calculate(
-                            mode(),
-                            "differentiate",
-                            &state.keyboard.calculator_input.peek(),
-                            &variable.peek(),
-                        ))),
-                        "Differentiate"
-                    }
-                    button {
-                        class: "bar-button",
-                        onclick: move |_| result.set(Some(calculate(
-                            mode(),
-                            "solve",
-                            &state.keyboard.calculator_input.peek(),
-                            &variable.peek(),
-                        ))),
-                        "Solve"
+                    label { class: "calculator-variable",
+                        span { class: "calculator-field-label", "Variable" }
+                        input {
+                            r#type: "text",
+                            value: "{variable}",
+                            aria_label: "Symbolic variable",
+                            maxlength: 12,
+                            oninput: move |event| variable.set(event.value()),
+                        }
                     }
                 }
-                button {
-                    class: "bar-button",
-                    onclick: move |_| {
-                        clear_input.set(String::new());
-                        result.set(None);
-                    },
-                    "Clear"
+                div { class: "calculator-actions",
+                    if mode() != Mode::Algebra {
+                        button {
+                            class: "primary-action",
+                            onclick: move |_| result.set(Some(calculate(
+                                mode(),
+                                "evaluate",
+                                &state.keyboard.calculator_input.peek(),
+                                &variable.peek(),
+                            ))),
+                            "Calculate"
+                        }
+                    }
+                    if mode() == Mode::Algebra {
+                        button {
+                            class: "primary-action",
+                            onclick: move |_| result.set(Some(calculate(
+                                mode(),
+                                "simplify",
+                                &state.keyboard.calculator_input.peek(),
+                                &variable.peek(),
+                            ))),
+                            "Simplify"
+                        }
+                        button {
+                            class: "bar-button",
+                            onclick: move |_| result.set(Some(calculate(
+                                mode(),
+                                "differentiate",
+                                &state.keyboard.calculator_input.peek(),
+                                &variable.peek(),
+                            ))),
+                            "Differentiate"
+                        }
+                        button {
+                            class: "bar-button",
+                            onclick: move |_| result.set(Some(calculate(
+                                mode(),
+                                "solve",
+                                &state.keyboard.calculator_input.peek(),
+                                &variable.peek(),
+                            ))),
+                            "Solve"
+                        }
+                    }
+                    button {
+                        class: "bar-button",
+                        onclick: move |_| {
+                            clear_input.set(String::new());
+                            result.set(None);
+                        },
+                        "Clear"
+                    }
                 }
-            }
-            if let Some(Ok(answer)) = result() {
-                p { class: "calculator-result", role: "status", "{answer}" }
-            }
-            if let Some(Err(error)) = result() {
-                p { class: "calculator-result error", role: "alert", "{error}" }
+                if let Some(Ok(answer)) = result() {
+                    p { class: "calculator-result", role: "status",
+                        span { class: "result-label", "RESULT" }
+                        "{answer}"
+                    }
+                }
+                if let Some(Err(error)) = result() {
+                    p { class: "calculator-result error", role: "alert", "{error}" }
+                }
             }
             p { class: "calculator-hint",
-                "The on-screen keyboard enters here while Calculator is open. No network or typed-text history is used."
+                "The on-screen keyboard writes here while the calculator is open. No network or typed-text history is used."
             }
         }
     }
@@ -322,7 +342,7 @@ mod tests {
             "Algebra",
             r#"aria-label="Calculator expression""#,
             "Calculate",
-            "on-screen keyboard enters here",
+            "on-screen keyboard writes here",
         ] {
             assert!(html.contains(content), "{content}: {html}");
         }
