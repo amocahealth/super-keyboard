@@ -5,6 +5,8 @@ runtime-version: "51"
 sdk: org.gnome.Sdk
 sdk-extensions:
   - org.freedesktop.Sdk.Extension.rust-stable
+# GitHub publishes a single-file bundle, not an AppStream repository.
+appstream-compose: false
 command: AMOCA
 finish-args:
   - --device=dri
