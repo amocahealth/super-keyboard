@@ -27,3 +27,81 @@ name = "compact"
 title = "Compact"
 layout = "dev"
 sections = { brackets = false, operators = false, function-keys = false }
+
+[[profiles]]
+name = "rust"
+title = "Rust"
+layout = "dev"
+sections = { language-rust = true }
+
+[[profiles]]
+name = "python"
+title = "Python"
+layout = "dev"
+sections = { language-python = true }
+
+[[profiles]]
+name = "typescript"
+title = "JavaScript and TypeScript"
+layout = "dev"
+sections = { language-typescript = true }
+
+[[profiles]]
+name = "c-family"
+title = "C, C++, and C#"
+layout = "dev"
+sections = { language-c-family = true }
+
+[[profiles]]
+name = "java-kotlin"
+title = "Java and Kotlin"
+layout = "dev"
+sections = { language-java-kotlin = true }
+
+[[profiles]]
+name = "go"
+title = "Go"
+layout = "dev"
+sections = { language-go = true }
+
+[[profiles]]
+name = "swift"
+title = "Swift"
+layout = "dev"
+sections = { language-swift = true }
+
+[[profiles]]
+name = "ruby-php"
+title = "Ruby and PHP"
+layout = "dev"
+sections = { language-ruby-php = true }
+
+[[profiles]]
+name = "sql"
+title = "SQL"
+layout = "dev"
+sections = { language-sql = true }
+
+[[profiles]]
+name = "shell"
+title = "Shell"
+layout = "dev"
+sections = { language-shell = true }
+
+[[profiles]]
+name = "web-data"
+title = "HTML, CSS, JSON, and YAML"
+layout = "dev"
+sections = { language-web-data = true }
+
+[[profiles]]
+name = "scientific-languages"
+title = "R, Julia, MATLAB, and Fortran"
+layout = "dev"
+sections = { language-scientific = true }
+
+[[profiles]]
+name = "rattle"
+title = "Rattle (Anthropic)"
+layout = "dev"
+sections = { language-rattle = true }

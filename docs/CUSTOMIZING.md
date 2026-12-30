@@ -8,8 +8,8 @@ file.
 Three ideas make the keyboard modular:
 
 - **Sections** are named blocks of keys in a layout: the number row, the bracket row,
-  terminal keys, letters, science functions, Greek letters and the space-bar row. Layers
-  are built from sections.
+  terminal keys, letters, science functions, Greek letters, language shortcuts and the
+  space-bar row. Layers are built from sections.
 - **Profiles** pick a layout and arrange its sections: switch any section on or off and
   move it up or down. One order applies to every layer.
 - **Presets** are profiles that ship with the app. Change one and you get your own copy;
@@ -27,6 +27,22 @@ off. Hold **Shift** while tapping a Greek key to type its uppercase letter.
 The calculator recognizes Greek variables (for example `α`) and the physical-constant
 names printed in the README. The keys for `∑`, `∫` and `∂` are notation for text and
 equations; the calculator does not implement symbolic summation or integration.
+
+## Programming-language profiles
+
+Choose a language preset from the profile menu and long-press **nav** to open its code
+layer. Presets cover Rust; Python; JavaScript/TypeScript; C/C++/C#; Java/Kotlin; Go; Swift;
+Ruby/PHP; SQL; shell; HTML/CSS/JSON/YAML; R/Julia/MATLAB/Fortran; and Anthropic's
+[Rattle](https://github.com/anthropics/rattle). Each language family is a separately
+toggleable `language-*` section in `dev.toml`. A profile enables one family by default, and
+the **Sections** settings screen can enable more than one or change their order.
+
+The keys insert text directly, including fixed code templates with line breaks. They do
+not implement editor-style placeholder selection, language detection, auto-completion or
+compilation. Rattle's section provides Rust-like tokens and its `requires`/`ensures`
+contract syntax; upstream describes it as a research preview, and this keyboard does not
+check proofs. For paired brackets and quotes, enable `auto-pair` separately under
+**Settings → General**.
 
 ## Where the files live
 

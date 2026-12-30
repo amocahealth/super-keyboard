@@ -381,7 +381,11 @@ mod tests {
                 .into_iter()
                 .map(|(p, shown)| format!("{}{}", p.name(), if shown { "" } else { "-" }))
                 .collect();
-            assert_eq!(menu, ["coding", "coding-numbers-", "compact", "terminal"]);
+            assert_eq!(
+                &menu[..4],
+                ["coding", "coding-numbers-", "compact", "terminal"]
+            );
+            assert!(menu.contains(&"rattle".to_owned()));
         });
     }
 

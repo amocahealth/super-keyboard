@@ -268,6 +268,7 @@ mod tests {
         assert!(layout.layer_index("sym").is_some());
         assert!(layout.layer_index("nav").is_some());
         assert!(layout.layer_index("science").is_some());
+        assert!(layout.layer_index("code").is_some());
         let keymap = Keymap::from(&layout);
         let space = keymap
             .keys()
@@ -277,7 +278,39 @@ mod tests {
         assert!(layout.section("bottom").unwrap().required);
         let bottom = layout.section_names().iter().position(|n| *n == "bottom");
         let layers: Vec<_> = layout.layers_with(bottom.unwrap()).collect();
-        assert_eq!(layers, ["base", "sym", "nav", "science"]);
+        assert_eq!(layers, ["base", "sym", "nav", "science", "code"]);
+        assert_eq!(
+            layout.section("bottom").unwrap().rows[0][6].hold,
+            Some(Action::Layer("code".into()))
+        );
+    }
+
+    #[test]
+    fn programming_language_sections_are_optional_and_insert_static_templates() {
+        let layout = Layout::builtin();
+        let off = Keymap::from(&layout);
+        assert!(
+            !rows(&off, "code")
+                .iter()
+                .any(|row| row.contains("requires {"))
+        );
+
+        let mut arrangement = Arrangement::default();
+        arrangement.set_enabled("language-rattle", true, false);
+        let keymap = layout.keymap(&arrangement);
+        let code = &keymap.layers[keymap.layer_index("code").unwrap()];
+        assert!(
+            code.rows
+                .iter()
+                .flatten()
+                .any(|key| { key.tap == Action::Text("requires {".into()) })
+        );
+        assert!(code.rows.iter().flatten().any(|key| {
+            key.tap
+                == Action::Text(
+                    "pub fn name() -> Type\n    requires { }\n    ensures { }\n{\n    \n}".into(),
+                )
+        }));
     }
 
     #[test]

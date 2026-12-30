@@ -111,6 +111,7 @@ Layouts and themes are data that can never run code or load anything.
 | | Feature | Status |
 |---|---|---|
 | **Typing** | Developer layout: brackets, Esc and Tab on the base layer; symbols, operators, navigation and F-keys one tap away | ✅ Done |
+| | Language profiles with syntax keys and static code templates for Rust, Python, JavaScript/TypeScript, C/C++/C#, Java/Kotlin, Go, Swift, Ruby/PHP, SQL, shell, HTML/CSS/JSON/YAML, R/Julia/MATLAB/Fortran, and Rattle | ✅ Done |
 | | One-shot and locked modifiers: tap `ctrl` then `c` for `Ctrl+C`; tap twice to lock | ✅ Done |
 | | Long-press actions, key repeat for Backspace and arrows, space-bar cursor swipe (Shift selects) | ✅ Done |
 | **Tiếng Việt** | Telex, VNI and VIQR on the on-screen keys, with a VI / EN switch and live cheat sheets | ✅ Done |
@@ -127,7 +128,7 @@ Layouts and themes are data that can never run code or load anything.
 | **Platforms** | Dioxus app for Linux desktops and Android; `.deb` and CachyOS/Arch `PKGBUILD` | 🧪 Desktop app tested in CI; first runs on real machines and Android devices in progress |
 | | Android system keyboard (IME) that types into any app, including Ctrl/Alt chords in Termux | 🔜 v0.2 |
 | | Ubuntu desktop keyboard that types into other windows (IBus, uinput, portal, XTest) | 🔜 v0.3 |
-| **Power features** | Snippets per language, auto-pairs, macros, per-app profiles, opt-in clipboard history | 🗺️ v0.4 |
+| **Power features** | Editable snippet packs with cursor placeholders, macros, per-app profiles, opt-in clipboard history | 🗺️ v0.4 |
 | | Use your phone as a dev keypad for your desktop | 🗺️ Later |
 
 Long-press **sym** to open the science layer. Greek letters, functions, notation and
@@ -135,6 +136,19 @@ constants are separate layout sections, so you can switch them on/off and reorde
 in **Settings → Sections**. The Greek keys type lowercase; latch **Shift** for uppercase.
 The ∑, ∫ and ∂ keys insert notation for writing; the calculator does not evaluate symbolic
 integrals or summations.
+
+Choose a language profile from the profile menu, then long-press **nav** to open its code
+layer. The built-in profiles are grouped by syntax family (for example **Python**,
+**JavaScript and TypeScript**, **C, C++, and C#**, and **R, Julia, MATLAB, and Fortran**).
+The layer has one-tap operators and keywords plus static templates that insert literal code,
+including newlines; edit the inserted text normally. These are not language-aware editor
+snippets: they do not select placeholders, parse the file, or run code. For Rattle, the keys
+cover its Rust-like syntax and `requires`/`ensures` contract form; see
+[Anthropic's Rattle repository](https://github.com/anthropics/rattle), which describes it as
+a research preview. These are keyboard shortcuts only: the keyboard does not compile or
+verify Rattle programs. Language sections are independently reorderable and toggleable in
+**Settings → Sections**. Optional bracket and quote auto-pairing is controlled separately
+in **Settings → General**.
 
 The calculator works offline and takes input from either the focused text field or the
 on-screen keys. Scientific mode includes arithmetic, implicit multiplication, powers,
@@ -576,9 +590,11 @@ on any machine, property tests included.
 <summary><b>Does it support other languages?</b></summary>
 <br>
 
-Vietnamese is built in. Beyond that, layouts are just files, so any characters you can put
-in TOML can go on a key; layouts for other scripts and keyboard styles are very welcome as
-contributions, and more input methods are on the [roadmap](docs/ROADMAP.md).
+Yes. The built-in language profiles cover the syntax families listed in
+[Features](#features), and the Greek science layer can be used alongside them. Layouts are
+plain files, so other Unicode scripts and personal key arrangements can be added without
+changing the app. Vietnamese Telex, VNI and VIQR input is built in; the interface itself is
+currently English.
 
 </details>
 

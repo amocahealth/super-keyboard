@@ -256,7 +256,7 @@ pub(crate) fn is_valid_name(name: &str) -> bool {
 mod tests {
     use super::*;
     use crate::{LayoutEntry, LayoutId, LayoutOrigin};
-    use super_keyboard_core::Layout;
+    use super_keyboard_core::{Action, Layout};
 
     fn names(profiles: &[(&Profile, bool)]) -> Vec<String> {
         profiles
@@ -294,6 +294,38 @@ mod tests {
     }
 
     #[test]
+    fn language_presets_enable_their_own_code_sections() {
+        let layout = Layout::builtin();
+        for (profile, section, token) in [
+            ("rust", "language-rust", "fn "),
+            ("python", "language-python", "def "),
+            ("typescript", "language-typescript", "const "),
+            ("c-family", "language-c-family", "#include "),
+            ("java-kotlin", "language-java-kotlin", "fun "),
+            ("go", "language-go", "package "),
+            ("swift", "language-swift", "guard "),
+            ("ruby-php", "language-ruby-php", "<?php\n"),
+            ("sql", "language-sql", "SELECT "),
+            ("shell", "language-shell", "$()"),
+            ("web-data", "language-web-data", "<div>\n    \n</div>"),
+            ("scientific-languages", "language-scientific", "<-"),
+            ("rattle", "language-rattle", "requires {"),
+        ] {
+            let preset = presets().iter().find(|p| p.name == profile).unwrap();
+            assert!(preset.sections.is_enabled(section, false), "{profile}");
+            let keymap = layout.keymap(&preset.sections);
+            let code = &keymap.layers[keymap.layer_index("code").unwrap()];
+            assert!(
+                code.rows
+                    .iter()
+                    .flatten()
+                    .any(|key| key.tap == Action::Text(token.into())),
+                "{profile}"
+            );
+        }
+    }
+
+    #[test]
     fn catalog_merges_presets_user_profiles_and_layouts() {
         let mut changed = presets()[2].clone();
         changed.title = "My terminal".into();
@@ -305,12 +337,35 @@ mod tests {
             .map(|p| format!("{}:{}", p.name(), p.origin.label()))
             .collect();
         assert_eq!(
-            all,
+            &all[..4],
             [
                 "coding:preset",
                 "coding-numbers:preset",
                 "terminal:changed preset",
                 "compact:preset",
+            ]
+        );
+        assert_eq!(
+            &all[4..17],
+            [
+                "rust:preset",
+                "python:preset",
+                "typescript:preset",
+                "c-family:preset",
+                "java-kotlin:preset",
+                "go:preset",
+                "swift:preset",
+                "ruby-php:preset",
+                "sql:preset",
+                "shell:preset",
+                "web-data:preset",
+                "scientific-languages:preset",
+                "rattle:preset",
+            ]
+        );
+        assert_eq!(
+            &all[17..],
+            [
                 "vim:yours",
                 // `vim.toml` has a profile of that name already; `numpad.toml` has none.
                 "numpad:layout",
@@ -329,7 +384,7 @@ mod tests {
         menu.move_item(&catalog.names(), "compact", -3);
         menu.set_enabled("coding-numbers", false, true);
         assert_eq!(
-            names(&catalog.menu(&menu)),
+            &names(&catalog.menu(&menu))[..4],
             ["compact", "coding", "coding-numbers (hidden)", "terminal"]
         );
     }

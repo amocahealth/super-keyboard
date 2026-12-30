@@ -693,7 +693,7 @@ mod tests {
     fn layout_files_get_a_profile_and_the_menu_lists_everything() {
         let fx = Fixture::new();
         fx.layout("mine.toml", MINE);
-        // `mine` and `coding` trade places; the others stay put.
+        // The saved ordering keeps its first and last positions as new presets are added.
         fx.settings("[menu]\norder = [\"mine\", \"coding\"]\nshown = { compact = false }\n");
         let config = fx.load();
         let menu: Vec<_> = config
@@ -702,9 +702,11 @@ mod tests {
             .map(|(p, shown)| format!("{}{}", p.name(), if shown { "" } else { "-" }))
             .collect();
         assert_eq!(
-            menu,
-            ["mine", "coding-numbers", "terminal", "compact-", "coding"]
+            &menu[..4],
+            ["mine", "coding-numbers", "terminal", "compact-"]
         );
+        assert_eq!(menu.last().unwrap(), "coding");
+        assert!(menu.contains(&"rattle".to_owned()));
     }
 
     #[test]

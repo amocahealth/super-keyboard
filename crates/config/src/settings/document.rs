@@ -16,7 +16,7 @@ pub const TEMPLATE: &str = r##"# Super Keyboard settings.
 # comments. You can edit it by hand too: the app reloads it when it changes.
 # Every option is described in docs/CUSTOMIZING.md.
 
-# Profile to use: a preset ("coding", "coding-numbers", "terminal", "compact"),
+# Profile to use: a preset ("coding", "coding-numbers", "terminal", "compact", "rust", ...),
 # one of your [[profiles]], or the name of a layout file in layouts/ without .toml.
 #
 # A profile picks a layout and switches its sections (number row, brackets,

@@ -40,7 +40,7 @@
 # dev.toml there replaces this one.
 
 name = "dev"
-description = "Developer keys, a science layer with Greek letters and notation, and modular sections."
+description = "Developer keys, science tools, and modular programming-language shortcuts."
 
 # ---- Base layer ----------------------------------------------------------
 
@@ -190,16 +190,196 @@ rows = [
     ["υ", "φ", "χ", "ψ", "ω"],
 ]
 
+# ---- Programming-language layer -----------------------------------------
+
+[[sections]]
+name = "language-navigation"
+title = "Code-layer navigation"
+required = true
+rows = [[
+    "<layer:base>", "<layer:sym>", "<layer:science>", "<layer:nav>", "<shift>",
+    "<bksp>", "(", ")", "[", "]",
+]]
+
+[[sections]]
+name = "language-rust"
+title = "Rust syntax and templates"
+enabled = false
+rows = [
+    ["fn ", "let mut ", "pub fn ", "impl ", "trait ", "=>", "->", "::", "&mut ", "?"],
+    [
+        { tap = "fn name() {\n    \n}", label = "fn {}" },
+        { tap = "struct Name {\n    field: Type,\n}", label = "struct {}" },
+        { tap = "match value {\n    _ => todo!(),\n}", label = "match {}" },
+    ],
+]
+
+[[sections]]
+name = "language-python"
+title = "Python syntax and templates"
+enabled = false
+rows = [
+    ["def ", "class ", "self", "lambda ", "async def ", "await ", "yield ", "elif ", "is not", ":="],
+    [
+        { tap = "def name():\n    pass", label = "def {}" },
+        { tap = "if __name__ == \"__main__\":\n    pass", label = "main" },
+        { tap = "class Name:\n    def __init__(self):\n        pass", label = "class {}" },
+    ],
+]
+
+[[sections]]
+name = "language-typescript"
+title = "JavaScript and TypeScript syntax and templates"
+enabled = false
+rows = [
+    ["const ", "let ", "function ", "=>", "===", "!==", "?.", "??", "...", "export "],
+    [
+        { tap = "const name = (args) => {\n    \n};", label = "arrow {}" },
+        { tap = "async function name() {\n    \n}", label = "async {}" },
+        { tap = "import { name } from \"module\";", label = "import {}" },
+    ],
+]
+
+[[sections]]
+name = "language-c-family"
+title = "C, C++, and C# syntax and templates"
+enabled = false
+rows = [
+    ["#include ", "int ", "void ", "nullptr", "::", "->", "&&", "||", "std::", "template<"],
+    [
+        { tap = "int main() {\n    \n    return 0;\n}", label = "main {}" },
+        { tap = "class Name {\npublic:\n    \n};", label = "class {}" },
+        { tap = "for (int i = 0; i < count; ++i) {\n    \n}", label = "for {}" },
+    ],
+]
+
+[[sections]]
+name = "language-java-kotlin"
+title = "Java and Kotlin syntax and templates"
+enabled = false
+rows = [
+    ["public ", "static ", "void ", "class ", "fun ", "val ", "var ", "->", "?.", "::"],
+    [
+        { tap = "public static void main(String[] args) {\n    \n}", label = "main {}" },
+        { tap = "fun main() {\n    \n}", label = "fun {}" },
+        { tap = "try {\n    \n} catch (Exception e) {\n    \n}", label = "try {}" },
+    ],
+]
+
+[[sections]]
+name = "language-go"
+title = "Go syntax and templates"
+enabled = false
+rows = [
+    ["package ", "func ", ":=", "defer ", "go ", "chan ", "interface{}", "<-", "err != nil", "..."],
+    [
+        { tap = "func name() {\n    \n}", label = "func {}" },
+        { tap = "if err != nil {\n    return err\n}", label = "if err {}" },
+        { tap = "for _, item := range items {\n    \n}", label = "range {}" },
+    ],
+]
+
+[[sections]]
+name = "language-swift"
+title = "Swift syntax and templates"
+enabled = false
+rows = [
+    ["func ", "let ", "var ", "guard ", "->", "?", "??", "as?", "self.", "import "],
+    [
+        { tap = "func name() {\n    \n}", label = "func {}" },
+        { tap = "guard let value = value else {\n    return\n}", label = "guard {}" },
+        { tap = "if let value = value {\n    \n}", label = "if let {}" },
+    ],
+]
+
+[[sections]]
+name = "language-ruby-php"
+title = "Ruby and PHP syntax and templates"
+enabled = false
+rows = [
+    ["def ", "class ", "end", "=>", "$", "->", "yield ", "<?php\n", "?>", "&:"],
+    [
+        { tap = "def name\n  \nend", label = "Ruby def" },
+        { tap = "function name() {\n    \n}", label = "PHP fn" },
+        { tap = "class Name {\n    \n}", label = "class {}" },
+    ],
+]
+
+[[sections]]
+name = "language-sql"
+title = "SQL syntax and templates"
+enabled = false
+rows = [
+    ["SELECT ", "FROM ", "WHERE ", "JOIN ", "GROUP BY ", "ORDER BY ", "INSERT INTO ", "UPDATE ", "::", "<>"],
+    [
+        { tap = "SELECT columns\nFROM table\nWHERE condition;", label = "SELECT {}" },
+        { tap = "WITH name AS (\n    SELECT columns\n    FROM table\n)\nSELECT * FROM name;", label = "WITH {}" },
+        { tap = "CREATE TABLE name (\n    id INTEGER PRIMARY KEY\n);", label = "CREATE {}" },
+    ],
+]
+
+[[sections]]
+name = "language-shell"
+title = "Shell syntax and templates"
+enabled = false
+rows = [
+    ["$()", "${}", "|", "||", "&&", ">", ">>", "2>&1", "[[ ]]", "#!/usr/bin/env bash"],
+    [
+        { tap = "if condition; then\n    \nfi", label = "if {}" },
+        { tap = "for item in items; do\n    \ndone", label = "for {}" },
+        { tap = "#!/usr/bin/env bash\nset -euo pipefail\n", label = "bash" },
+    ],
+]
+
+[[sections]]
+name = "language-web-data"
+title = "HTML, CSS, JSON, and YAML syntax and templates"
+enabled = false
+rows = [
+    ["<", ">", "</", "class=\"\"", "id=\"\"", "{", "}", ":", ";", "=>"],
+    [
+        { text = "<div>\n    \n</div>", label = "div {}" },
+        { tap = "{\n  \"key\": \"value\"\n}", label = "JSON {}" },
+        { tap = "name:\n  key: value", label = "YAML {}" },
+        { tap = ".selector {\n    \n}", label = "CSS {}" },
+    ],
+]
+
+[[sections]]
+name = "language-scientific"
+title = "R, Julia, MATLAB, and Fortran syntax and templates"
+enabled = false
+rows = [
+    ["function ", "end", "<-", "::", "@", "!", "allocate(", "do ", "program ", "return "],
+    [
+        { tap = "function name(args)\n    \nend", label = "function {}" },
+        { tap = "for item in items\n    \nend", label = "for {}" },
+        { tap = "function [output] = name(input)\n    \nend", label = "MATLAB fn" },
+    ],
+]
+
+[[sections]]
+name = "language-rattle"
+title = "Anthropic Rattle syntax and contract templates"
+enabled = false
+rows = [
+    ["#[total]", "pub fn ", "requires {", "ensures {", "result.now", "self.now", "unsafe {", "::", "->", "?"],
+    [
+        { tap = "pub fn name() -> Type\n    requires { }\n    ensures { }\n{\n    \n}", label = "contract fn" },
+        { tap = "#[total]\npub fn name() -> Type\n    requires { }\n    ensures { }\n{\n    \n}", label = "total fn" },
+    ],
+]
+
 # ---- Every layer ---------------------------------------------------------
 
 [[sections]]
 name = "bottom"
-title = "Space bar, modifiers and layers (hold sym for science)"
+title = "Space bar, modifiers and layers (hold sym for science, nav for code)"
 required = true
 rows = [[
     "<ctrl>", { tap = "<layer:sym>", hold = "<layer:science>" }, "<alt>",
     { tap = "<space>", width = 3.0, swipe = "cursor" },
-    ",", { tap = ".", hold = ".." }, "<layer:nav>", "<enter>",
+    ",", { tap = ".", hold = ".." }, { tap = "<layer:nav>", hold = "<layer:code>" }, "<enter>",
 ]]
 
 [[layers]]
@@ -219,4 +399,13 @@ name = "science"
 sections = [
     "scientific-functions", "scientific-symbols", "scientific-constants",
     "scientific-constants-extended", "greek", "bottom",
+]
+
+[[layers]]
+name = "code"
+sections = [
+    "language-navigation", "language-rust", "language-python", "language-typescript",
+    "language-c-family", "language-java-kotlin", "language-go", "language-swift",
+    "language-ruby-php", "language-sql", "language-shell", "language-web-data",
+    "language-scientific", "language-rattle", "bottom",
 ]

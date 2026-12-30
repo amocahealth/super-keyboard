@@ -153,7 +153,7 @@ mod tests {
         let rows = section_rows(&layout, &arrangement);
         assert_eq!(rows[0].name, "bottom");
         assert!(rows[0].required && rows[0].on);
-        assert_eq!(rows[0].layers, ["base", "sym", "nav", "science"]);
+        assert_eq!(rows[0].layers, ["base", "sym", "nav", "science", "code"]);
         let number_row = rows.iter().find(|r| r.name == "number-row").unwrap();
         assert!(number_row.on && !number_row.required);
         assert_eq!(number_row.title, "Number row");

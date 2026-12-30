@@ -221,7 +221,15 @@ mod tests {
             use_context_provider(|| AppState::load(&AppEnv::isolated()));
             rsx! { ProfilesEditor {} }
         });
-        for title in ["Coding", "Coding with a number row", "Terminal", "Compact"] {
+        for title in [
+            "Coding",
+            "Coding with a number row",
+            "Terminal",
+            "Compact",
+            "Python",
+            "JavaScript and TypeScript",
+            "Rattle (Anthropic)",
+        ] {
             assert!(
                 html.contains(&format!(">{title}</label>")),
                 "{title}: {html}"
