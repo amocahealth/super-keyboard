@@ -239,6 +239,26 @@ mod tests {
     }
 
     #[test]
+    fn science_layer_is_long_press_accessible_and_greek_keys_shift_case() {
+        let mut kb = keyboard();
+        let sym = find(&kb, &Action::Layer("sym".into()));
+        assert_eq!(
+            kb.key(sym).unwrap().hold,
+            Some(Action::Layer("science".into()))
+        );
+        kb.hold(sym);
+        assert_eq!(kb.layer().name, "science");
+
+        let alpha = find(&kb, &text("α"));
+        kb.apply(&Action::Modifier(Modifier::Shift));
+        assert_eq!(kb.tap(alpha), Some(Output::Text("Α".into())));
+
+        let base = find(&kb, &Action::Layer("base".into()));
+        kb.tap(base);
+        assert_eq!(kb.layer().name, "base");
+    }
+
+    #[test]
     fn modifiers_combine_and_apply_to_named_keys() {
         let mut kb = keyboard();
         kb.apply(&Action::Modifier(Modifier::Shift));

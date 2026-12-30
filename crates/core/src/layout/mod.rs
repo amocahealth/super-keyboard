@@ -267,6 +267,7 @@ mod tests {
         assert_eq!(layout.layers[0].name, "base");
         assert!(layout.layer_index("sym").is_some());
         assert!(layout.layer_index("nav").is_some());
+        assert!(layout.layer_index("science").is_some());
         let keymap = Keymap::from(&layout);
         let space = keymap
             .keys()
@@ -276,7 +277,7 @@ mod tests {
         assert!(layout.section("bottom").unwrap().required);
         let bottom = layout.section_names().iter().position(|n| *n == "bottom");
         let layers: Vec<_> = layout.layers_with(bottom.unwrap()).collect();
-        assert_eq!(layers, ["base", "sym", "nav"]);
+        assert_eq!(layers, ["base", "sym", "nav", "science"]);
     }
 
     #[test]

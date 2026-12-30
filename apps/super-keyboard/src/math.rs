@@ -86,11 +86,11 @@ fn normalize_variable(variable: &str) -> Result<String, String> {
     let mut chars = variable.chars();
     let valid_first = chars
         .next()
-        .is_some_and(|ch| ch.is_ascii_alphabetic() || ch == '_');
-    if !valid_first || !chars.all(|ch| ch.is_ascii_alphanumeric() || ch == '_') {
+        .is_some_and(|ch| ch.is_alphabetic() || ch == '_');
+    if !valid_first || !chars.all(|ch| ch.is_alphanumeric() || ch == '_') {
         return Err("Use a simple variable name such as x.".into());
     }
-    Ok(variable.to_ascii_lowercase())
+    Ok(variable.to_lowercase())
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -317,21 +317,17 @@ impl Parser {
                         .parse()
                         .map_err(|_| format!("Invalid number: {number}"))?,
                 ));
-            } else if ch.is_ascii_alphabetic() || ch == '_' || ch == 'π' {
+            } else if ch.is_alphabetic() || ch == '_' || ch == 'π' {
                 let start = i;
                 i += 1;
                 while chars
                     .get(i)
-                    .is_some_and(|c| c.is_ascii_alphanumeric() || *c == '_')
+                    .is_some_and(|c| c.is_alphanumeric() || *c == '_')
                 {
                     i += 1;
                 }
-                let name: String = chars[start..i].iter().collect();
-                tokens.push(Token::Name(if name == "π" {
-                    "pi".into()
-                } else {
-                    name.to_ascii_lowercase()
-                }));
+                let name: String = chars[start..i].iter().collect::<String>().to_lowercase();
+                tokens.push(Token::Name(if name == "π" { "pi".into() } else { name }));
             } else {
                 tokens.push(match ch {
                     '+' => Token::Plus,
@@ -389,6 +385,20 @@ impl Parser {
                 "e" => Expr::Number(std::f64::consts::E),
                 "tau" => Expr::Number(std::f64::consts::TAU),
                 "phi" => Expr::Number((1.0 + 5.0_f64.sqrt()) / 2.0),
+                "c0" => Expr::Number(299_792_458.0),
+                "g_n" => Expr::Number(6.67430e-11),
+                "h_planck" => Expr::Number(6.62607015e-34),
+                "k_b" => Expr::Number(1.380649e-23),
+                "n_a" => Expr::Number(6.02214076e23),
+                "q_e" => Expr::Number(1.602176634e-19),
+                "r_gas" => Expr::Number(8.31446261815324),
+                "g0" => Expr::Number(9.80665),
+                "mu_0" => Expr::Number(1.25663706127e-6),
+                "epsilon_0" => Expr::Number(8.8541878128e-12),
+                "m_u" => Expr::Number(1.66053906660e-27),
+                "sigma_sb" => Expr::Number(5.670374419e-8),
+                "alpha_f" => Expr::Number(7.2973525693e-3),
+                "a0" => Expr::Number(5.29177210903e-11),
                 _ => Expr::Variable(name),
             },
             Token::Minus => Expr::Unary('-', Box::new(self.expression(25)?)),
@@ -955,6 +965,14 @@ mod tests {
         assert_eq!(solve_real("1e-20x = 1", "x").unwrap(), [1e20]);
         assert!(solve_real("x^2 + 1 = 0", "x").unwrap().is_empty());
         assert!(differentiate("x!", "x").is_err());
+    }
+
+    #[test]
+    fn greek_variables_and_scientific_constants_work_offline() {
+        assert_eq!(evaluate("c0"), Ok(299_792_458.0));
+        assert_eq!(evaluate("k_b"), Ok(1.380649e-23));
+        assert_eq!(differentiate("α^2 + 2α", "Α").unwrap(), "(2 * α) + 2");
+        assert_eq!(solve_real("α^2 - 5α + 6 = 0", "Α").unwrap(), [2.0, 3.0]);
     }
 
     #[test]

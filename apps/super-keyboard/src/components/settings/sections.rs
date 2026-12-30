@@ -153,10 +153,21 @@ mod tests {
         let rows = section_rows(&layout, &arrangement);
         assert_eq!(rows[0].name, "bottom");
         assert!(rows[0].required && rows[0].on);
-        assert_eq!(rows[0].layers, ["base", "sym", "nav"]);
+        assert_eq!(rows[0].layers, ["base", "sym", "nav", "science"]);
         let number_row = rows.iter().find(|r| r.name == "number-row").unwrap();
         assert!(number_row.on && !number_row.required);
         assert_eq!(number_row.title, "Number row");
         assert!(!rows.iter().find(|r| r.name == "terminal").unwrap().on);
+        assert_eq!(
+            rows.iter().find(|r| r.name == "greek").unwrap().title,
+            "Greek alphabet (Shift for uppercase)"
+        );
+        assert!(
+            !rows
+                .iter()
+                .find(|r| r.name == "scientific-constants-extended")
+                .unwrap()
+                .on
+        );
     }
 }

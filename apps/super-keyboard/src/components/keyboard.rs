@@ -202,9 +202,15 @@ mod tests {
         assert_eq!(space.class, "key special swipe");
         assert_eq!(space.width, 3.0);
         let sym = Action::Layer("sym".into());
-        assert_eq!(face(&keyboard, &sym, false).class, "key layer");
+        let sym_face = face(&keyboard, &sym, false);
+        assert_eq!(sym_face.class, "key layer has-hint");
+        assert_eq!(sym_face.hint.as_deref(), Some("science"));
+        assert_eq!(sym_face.name, "sym layer, hold for science");
         keyboard.apply(&sym);
-        assert_eq!(face(&keyboard, &sym, false).class, "key layer active");
+        assert_eq!(
+            face(&keyboard, &sym, false).class,
+            "key layer active has-hint"
+        );
         assert_eq!(
             face(&keyboard, &Action::Text("->".into()), false).class,
             "key op"

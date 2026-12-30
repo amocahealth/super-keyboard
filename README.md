@@ -116,6 +116,7 @@ Layouts and themes are data that can never run code or load anything.
 | **Tiếng Việt** | Telex, VNI and VIQR on the on-screen keys, with a VI / EN switch and live cheat sheets | ✅ Done |
 | | Vietnamese with the physical keyboard in IBus apps on Ubuntu and CachyOS, in sync with the app | ✅ Done |
 | | Shorthand (*gõ tắt*), English auto-restore, per-app VI / EN | 🗺️ v0.5 |
+| **Science keys** | Greek alphabet (Shift for uppercase), scientific functions, math notation and physical constants | ✅ Done |
 | **Make it yours** | Layouts in TOML ("keyboard as code") with clear, located errors | ✅ Done |
 | | Modular sections (number row, brackets, terminal keys...) switched on or off and reordered per profile | ✅ Done |
 | | Profiles and presets (Coding, Terminal, Compact...) and a profile menu you can reorder and trim | ✅ Done |
@@ -129,6 +130,12 @@ Layouts and themes are data that can never run code or load anything.
 | **Power features** | Snippets per language, auto-pairs, macros, per-app profiles, opt-in clipboard history | 🗺️ v0.4 |
 | | Use your phone as a dev keypad for your desktop | 🗺️ Later |
 
+Long-press **sym** to open the science layer. Greek letters, functions, notation and
+constants are separate layout sections, so you can switch them on/off and reorder them
+in **Settings → Sections**. The Greek keys type lowercase; latch **Shift** for uppercase.
+The ∑, ∫ and ∂ keys insert notation for writing; the calculator does not evaluate symbolic
+integrals or summations.
+
 The calculator works offline and takes input from either the focused text field or the
 on-screen keys. Scientific mode includes arithmetic, implicit multiplication, powers,
 factorials, constants, degree/radian trig functions, logarithms, roots and common
@@ -137,7 +144,9 @@ deviation. Unit conversion covers length, area, time, mass, temperature, volume,
 data, pressure, energy, power and angles. Algebra mode simplifies numeric expressions,
 differentiates supported expressions, and solves real linear/quadratic polynomial
 equations; it is not a full computer algebra system (for example, it does not do symbolic
-integration or complex roots).
+integration or complex roots). Physical constants include `c0`, `g_n`, `h_planck`, `k_b`,
+`n_a`, `q_e`, `r_gas`, `g0`, `mu_0`, and `epsilon_0`; measured constants are rounded
+standard SI values.
 
 ## Tiếng Việt
 

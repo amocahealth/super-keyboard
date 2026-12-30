@@ -8,18 +8,31 @@ file.
 Three ideas make the keyboard modular:
 
 - **Sections** are named blocks of keys in a layout: the number row, the bracket row,
-  terminal keys, letters, the space-bar row. Layers are built from sections.
+  terminal keys, letters, science functions, Greek letters and the space-bar row. Layers
+  are built from sections.
 - **Profiles** pick a layout and arrange its sections: switch any section on or off and
   move it up or down. One order applies to every layer.
 - **Presets** are profiles that ship with the app. Change one and you get your own copy;
   "reset to preset" brings the original back. The profile menu lists presets, your
   profiles and your layouts, in an order you choose, and can hide any of them.
 
+## Science layer and Greek keys
+
+On the built-in `dev` layout, long-press **sym** to open the `science` layer. Its
+scientific functions, symbols, physical constants and Greek alphabet are separate
+sections, so each group can be enabled, disabled and reordered in **Settings → Sections**
+or in a profile's `sections` arrangement. The optional extended-constants section starts
+off. Hold **Shift** while tapping a Greek key to type its uppercase letter.
+
+The calculator recognizes Greek variables (for example `α`) and the physical-constant
+names printed in the README. The keys for `∑`, `∫` and `∂` are notation for text and
+equations; the calculator does not implement symbolic summation or integration.
+
 ## Where the files live
 
 | Platform | Directory |
 |---|---|
-| Linux (Ubuntu) | `$XDG_CONFIG_HOME/super-keyboard`, usually `~/.config/super-keyboard` |
+| Linux (including Ubuntu and CachyOS) | `$XDG_CONFIG_HOME/super-keyboard`, usually `~/.config/super-keyboard` |
 | Android | The app's private storage (`/data/user/0/<package>/files`); the settings screen is the way to change it |
 | Anywhere | `$SUPER_KEYBOARD_CONFIG_DIR`, if set, wins |
 

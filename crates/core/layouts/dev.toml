@@ -40,7 +40,7 @@
 # dev.toml there replaces this one.
 
 name = "dev"
-description = "Brackets and Esc/Tab on the base layer; symbols, operators, navigation and F-keys one tap away."
+description = "Developer keys, a science layer with Greek letters and notation, and modular sections."
 
 # ---- Base layer ----------------------------------------------------------
 
@@ -130,14 +130,75 @@ name = "paths"
 title = "Shift, Super and shell paths"
 rows = [[{ tap = "<shift>", width = 1.5 }, "<super>", "./", "../", "~/", "$(", "${", { tap = "<bksp>", width = 1.5 }]]
 
+# ---- Science layer -------------------------------------------------------
+
+[[sections]]
+name = "scientific-functions"
+title = "Scientific functions"
+rows = [
+    [
+        { tap = "sin(", label = "sin(" }, { tap = "cos(", label = "cos(" },
+        { tap = "tan(", label = "tan(" }, { tap = "asin(", label = "asin(" },
+        { tap = "acos(", label = "acos(" }, { tap = "atan(", label = "atan(" },
+        { tap = "sinh(", label = "sinh(" }, { tap = "cosh(", label = "cosh(" },
+        { tap = "tanh(", label = "tanh(" }, { tap = "hypot(", label = "hypot(" },
+    ],
+    [
+        { tap = "ln(", label = "ln(" }, { tap = "log(", label = "log(" },
+        { tap = "log2(", label = "log₂(" }, { tap = "log10(", label = "log₁₀(" },
+        { tap = "exp(", label = "exp(" }, { tap = "sqrt(", label = "√(" },
+        { tap = "cbrt(", label = "∛(" }, { tap = "root(", label = "root(" },
+        { tap = "abs(", label = "abs(" }, { tap = "floor(", label = "floor(" },
+    ],
+]
+
+[[sections]]
+name = "scientific-symbols"
+title = "Math, comparison and calculus symbols"
+required = true
+rows = [
+    ["+", "−", "×", "÷", "%", "^", "!", "√", "(", ")"],
+    ["=", "≈", "≠", "≤", "≥", "±", "∑", "∫", "∂", "<layer:base>"],
+]
+
+[[sections]]
+name = "scientific-constants"
+title = "Physical constants"
+rows = [[
+    { tap = "c0", label = "c₀" }, { tap = "g_n", label = "G" },
+    { tap = "h_planck", label = "h" }, { tap = "k_b", label = "kB" },
+    { tap = "n_a", label = "NA" }, { tap = "q_e", label = "qe" },
+    { tap = "r_gas", label = "R" }, { tap = "g0", label = "g₀" },
+    { tap = "mu_0", label = "μ₀" }, { tap = "epsilon_0", label = "ε₀" },
+]]
+
+[[sections]]
+name = "scientific-constants-extended"
+title = "More physical constants"
+enabled = false
+rows = [[
+    { tap = "m_u", label = "mᵤ" }, { tap = "sigma_sb", label = "σSB" },
+    { tap = "alpha_f", label = "α" }, { tap = "a0", label = "a₀" },
+]]
+
+[[sections]]
+name = "greek"
+title = "Greek alphabet (Shift for uppercase)"
+rows = [
+    ["α", "β", "γ", "δ", "ε", "ζ", "η", "θ", "ι", "κ"],
+    ["λ", "μ", "ν", "ξ", "ο", "π", "ρ", "σ", "ς", "τ"],
+    ["υ", "φ", "χ", "ψ", "ω"],
+]
+
 # ---- Every layer ---------------------------------------------------------
 
 [[sections]]
 name = "bottom"
-title = "Space bar, modifiers and layer keys"
+title = "Space bar, modifiers and layers (hold sym for science)"
 required = true
 rows = [[
-    "<ctrl>", "<layer:sym>", "<alt>", { tap = "<space>", width = 3.0, swipe = "cursor" },
+    "<ctrl>", { tap = "<layer:sym>", hold = "<layer:science>" }, "<alt>",
+    { tap = "<space>", width = 3.0, swipe = "cursor" },
     ",", { tap = ".", hold = ".." }, "<layer:nav>", "<enter>",
 ]]
 
@@ -152,3 +213,10 @@ sections = ["digits", "symbols", "operators", "bottom"]
 [[layers]]
 name = "nav"
 sections = ["function-keys", "cursor-keys", "paths", "bottom"]
+
+[[layers]]
+name = "science"
+sections = [
+    "scientific-functions", "scientific-symbols", "scientific-constants",
+    "scientific-constants-extended", "greek", "bottom",
+]
