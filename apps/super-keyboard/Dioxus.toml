@@ -1,8 +1,8 @@
 [application]
-name = "Super Keyboard"
+name = "AMOCA"
 
 [bundle]
-identifier = "io.github.tristanseltec.superkeyboard"
+identifier = "io.github.amocahealth.AMOCA"
 # Rendered from docs/brand by docs/brand/build.py; installed into the hicolor theme.
 icon = [
     "assets/icons/16x16.png",

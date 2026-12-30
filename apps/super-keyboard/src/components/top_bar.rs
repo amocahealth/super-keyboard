@@ -44,7 +44,7 @@ pub fn TopBar() -> Element {
 
     rsx! {
         header { class: "bar",
-            span { class: "title", "Super Keyboard" }
+            span { class: "title", "AMOCA" }
             button {
                 class: "status",
                 aria_label: "Layer {layer}",

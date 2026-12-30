@@ -1,0 +1,46 @@
+id: io.github.amocahealth.AMOCA
+branch: stable
+runtime: org.gnome.Platform
+runtime-version: "51"
+sdk: org.gnome.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+command: AMOCA
+finish-args:
+  - --device=dri
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+modules:
+  - name: libxdo
+    buildsystem: simple
+    build-commands:
+      - make libxdo.so.4
+      - install -Dm0755 libxdo.so /app/lib/libxdo.so.4
+      - ln -sf libxdo.so.4 /app/lib/libxdo.so
+    sources:
+      - type: archive
+        archive-type: tar-gzip
+        url: https://codeload.github.com/jordansissel/xdotool/tar.gz/refs/tags/v4.20260303.1
+        sha256: c1f971a384da588eb99ca0755fc4300316d49c1e612537e3f1de52215e104fa3
+        strip-components: 1
+  - name: amoca
+    buildsystem: simple
+    build-options:
+      append-path: /usr/lib/sdk/rust-stable/bin
+      env:
+        CARGO_HOME: /run/build/amoca/cargo
+        CARGO_NET_OFFLINE: "true"
+        RUSTFLAGS: -L/app/lib
+    build-commands:
+      - cargo --offline fetch --manifest-path Cargo.toml --verbose
+      - cargo build --offline --locked --release --package super-keyboard
+      - install -Dm0755 target/release/super-keyboard /app/bin/AMOCA
+      - install -Dm0644 packaging/flatpak/io.github.amocahealth.AMOCA.desktop /app/share/applications/io.github.amocahealth.AMOCA.desktop
+      - install -Dm0644 packaging/flatpak/io.github.amocahealth.AMOCA.metainfo.xml /app/share/metainfo/io.github.amocahealth.AMOCA.metainfo.xml
+      - install -Dm0644 apps/super-keyboard/assets/icons/super-keyboard.svg /app/share/icons/hicolor/scalable/apps/io.github.amocahealth.AMOCA.svg
+      - install -Dm0644 docs/THIRD_PARTY_NOTICES.md /app/share/doc/AMOCA/THIRD_PARTY_NOTICES.md
+    sources:
+      - type: dir
+        path: ../..
+      - cargo-sources.json

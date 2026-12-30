@@ -351,8 +351,9 @@ themes/midnight.json   `colors.acent` is not a theme colour (known: bg, panel, k
 
 ## Getting started
 
-Super Keyboard is pre-alpha, so for now you build it from source; signed packages on
-GitHub Releases, a PPA and Flathub are on the [v1.0 roadmap](docs/ROADMAP.md#v10-ready-for-everyone).
+AMOCA (Super Keyboard) is pre-alpha. The Linux desktop app is published on GitHub Releases
+as a Flatpak bundle; a PPA and Flathub listing remain on the
+[v1.0 roadmap](docs/ROADMAP.md#v10-ready-for-everyone).
 You need [Rust](https://rustup.rs) 1.88 or newer.
 
 ```sh
@@ -362,6 +363,23 @@ cd super-keyboard
 # Engine, config and UI tests, including property tests. Needs no system libraries.
 cargo test --workspace --no-default-features
 ```
+
+<details open>
+<summary><b>📦 Install AMOCA from GitHub Releases</b></summary>
+
+Download `AMOCA.flatpak` from the latest
+[GitHub Release](https://github.com/amocahealth/super-keyboard/releases/latest), then run:
+
+```sh
+flatpak install --user ~/Downloads/AMOCA.flatpak
+flatpak run io.github.amocahealth.AMOCA
+```
+
+The bundle uses Flathub for the GNOME runtime if it is not already installed.
+When updating `Cargo.lock`, regenerate the checked-in Flatpak crate sources with
+`flatpak-cargo-generator.py Cargo.lock -o packaging/flatpak/cargo-sources.json`.
+
+</details>
 
 <details open>
 <summary><b>🐧 Run on Ubuntu desktop</b></summary>
