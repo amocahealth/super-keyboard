@@ -1,6 +1,6 @@
 # Maintainer: Super Keyboard contributors
 pkgname=super-keyboard-git
-pkgver=0.1.0
+pkgver=0.1.0.r30.g33e649f
 pkgrel=1
 pkgdesc="Developer-focused keyboard with Vietnamese and Japanese input and an offline calculator"
 arch=('x86_64')

@@ -24,6 +24,7 @@ pub fn App() -> Element {
 
     rsx! {
         document::Stylesheet { href: MAIN_CSS }
+        document::Title { "Super Keyboard" }
         div {
             class: "app",
             "data-theme": frame.theme,
@@ -91,7 +92,10 @@ mod tests {
     #[test]
     fn renders_the_base_layer() {
         let html = render(AppEnv::isolated());
-        assert!(html.contains("AMOCA"), "{html}");
+        assert!(html.contains("Super Keyboard"), "{html}");
+        assert!(html.contains("Calculator"), "{html}");
+        assert!(html.contains("Settings"), "{html}");
+        assert!(!html.contains("AMOCA"), "{html}");
         assert!(html.contains(r#"<span class="label">q</span>"#), "{html}");
         assert!(html.contains(r#"aria-label="Layer base""#), "{html}");
         assert!(html.contains(r#"style="--rows:5;--cols:10""#), "{html}");

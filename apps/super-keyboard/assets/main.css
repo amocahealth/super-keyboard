@@ -67,14 +67,47 @@ code {
     display: flex;
     flex-shrink: 0;
     align-items: center;
-    gap: 10px;
-    padding: 6px 12px;
+    gap: 12px;
+    padding: 8px 14px;
     background: var(--panel);
 }
 
-.bar .title {
-    font-weight: 700;
+.bar .brand {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 9px;
+}
+
+.bar .brand-mark {
+    display: block;
+    width: 34px;
+    height: 34px;
+}
+
+.bar .brand-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
     white-space: nowrap;
+}
+
+.bar .brand-name {
+    font-weight: 750;
+    line-height: 1.1;
+}
+
+.bar .brand-caption {
+    color: var(--muted);
+    font-size: var(--font-size-tiny);
+    line-height: 1.1;
+}
+
+.bar-actions {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 6px;
 }
 
 .bar .status {
@@ -145,8 +178,21 @@ code {
         padding: 6px 8px;
     }
 
-    .bar .title {
+    .bar .brand-copy {
         display: none;
+    }
+
+    .bar .brand-mark {
+        width: 28px;
+        height: 28px;
+    }
+
+    .bar-actions {
+        gap: 4px;
+    }
+
+    .bar-button {
+        padding-inline: 7px;
     }
 
     /* The layer name is the way back to the base layer: keep it readable

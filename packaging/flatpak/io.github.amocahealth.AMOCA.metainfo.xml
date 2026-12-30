@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
   <id>io.github.amocahealth.AMOCA</id>
-  <name>AMOCA</name>
+  <name>Super Keyboard</name>
   <summary>A developer-focused virtual keyboard and offline calculator</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT OR Apache-2.0</project_license>
   <developer id="io.github.amocahealth">
-    <name>AMOCA contributors</name>
+    <name>Super Keyboard contributors</name>
   </developer>
   <description>
     <p>
-      AMOCA puts brackets, operators, Escape, Tab, Control, arrows, and function keys
-      where developers need them. It includes Vietnamese and Japanese input and an
-      offline scientific calculator.
+      Super Keyboard puts brackets, operators, Escape, Tab, Control, arrows, and
+      function keys where developers need them. It includes Vietnamese and Japanese
+      input and an offline scientific calculator.
     </p>
   </description>
   <launchable type="desktop-id">io.github.amocahealth.AMOCA.desktop</launchable>

@@ -1,5 +1,5 @@
 [application]
-name = "AMOCA"
+name = "Super Keyboard"
 
 [bundle]
 identifier = "io.github.amocahealth.AMOCA"

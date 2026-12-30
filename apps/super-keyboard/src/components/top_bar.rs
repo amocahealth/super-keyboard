@@ -44,7 +44,18 @@ pub fn TopBar() -> Element {
 
     rsx! {
         header { class: "bar",
-            span { class: "title", "AMOCA" }
+            div { class: "brand",
+                img {
+                    class: "brand-mark",
+                    src: asset!("/assets/icons/super-keyboard.svg"),
+                    alt: "",
+                    aria_hidden: "true",
+                }
+                span { class: "brand-copy",
+                    span { class: "brand-name", "Super Keyboard" }
+                    span { class: "brand-caption", "Keyboard for code" }
+                }
+            }
             button {
                 class: "status",
                 aria_label: "Layer {layer}",
@@ -86,23 +97,28 @@ pub fn TopBar() -> Element {
                     }
                 }
             }
-            button {
-                class: "bar-button",
-                aria_pressed: calculator_open,
-                aria_label: "Calculator",
-                onclick: move |_| state.toggle_panel(Panel::Calculator),
-                "calculate"
-            }
-            button {
-                class: "bar-button",
-                aria_pressed: settings_open,
-                onclick: move |_| state.toggle_panel(Panel::Settings),
-                if settings_open { "done" } else { "settings" }
-            }
-            button {
-                class: "bar-button",
-                onclick: move |_| state.keyboard.clear_preview(),
-                "clear"
+            div { class: "bar-actions", role: "group", aria_label: "Tools and settings",
+                button {
+                    class: "bar-button",
+                    aria_pressed: calculator_open,
+                    aria_label: "Calculator",
+                    onclick: move |_| state.toggle_panel(Panel::Calculator),
+                    "Calculator"
+                }
+                button {
+                    class: "bar-button",
+                    aria_pressed: settings_open,
+                    aria_label: "Settings",
+                    onclick: move |_| state.toggle_panel(Panel::Settings),
+                    if settings_open { "Done" } else { "Settings" }
+                }
+                button {
+                    class: "bar-button",
+                    aria_label: "Clear preview",
+                    title: "Clear preview",
+                    onclick: move |_| state.keyboard.clear_preview(),
+                    "Clear"
+                }
             }
         }
     }
