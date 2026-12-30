@@ -4,7 +4,7 @@ use dioxus::prelude::*;
 use super_keyboard_config::{Align, Settings};
 
 use crate::{
-    components::{KeyboardView, Notices, Preview, SettingsPanel, TopBar},
+    components::{Calculator, KeyboardView, Notices, Preview, SettingsPanel, TopBar},
     state::{AppEnv, AppState, Panel},
     style, watch,
 };
@@ -36,6 +36,7 @@ pub fn App() -> Element {
             match (state.panel)() {
                 Panel::Preview => rsx! { Preview {} },
                 Panel::Settings => rsx! { SettingsPanel {} },
+                Panel::Calculator => rsx! { Calculator {} },
             }
             KeyboardView {}
         }

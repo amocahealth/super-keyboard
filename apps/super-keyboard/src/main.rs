@@ -14,6 +14,7 @@
 mod app;
 mod components;
 mod controller;
+mod math;
 mod state;
 mod style;
 mod time;

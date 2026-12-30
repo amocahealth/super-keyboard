@@ -12,7 +12,7 @@
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-7aa2f7.svg)](#license)
 [![Rust 1.88+](https://img.shields.io/badge/rust-1.88%2B-ff9e64.svg?logo=rust)](https://www.rust-lang.org)
 [![Dioxus 0.7](https://img.shields.io/badge/Dioxus-0.7-bb9af7.svg)](https://dioxuslabs.com)
-[![Platforms: Ubuntu and Android](https://img.shields.io/badge/platforms-Ubuntu%20%7C%20Android-3ddc84.svg)](#install)
+[![Platforms: CachyOS, Ubuntu and Android](https://img.shields.io/badge/platforms-CachyOS%20%7C%20Ubuntu%20%7C%20Android-3ddc84.svg)](#install)
 [![Tiếng Việt: Telex, VNI and VIQR](https://img.shields.io/badge/Ti%E1%BA%BFng%20Vi%E1%BB%87t-Telex%20%7C%20VNI%20%7C%20VIQR-da251d.svg)](#tiếng-việt)
 <br>
 [![Status: pre-alpha](https://img.shields.io/badge/status-pre--alpha-orange.svg)](docs/ROADMAP.md)
@@ -20,7 +20,7 @@
 [![Discussions](https://img.shields.io/badge/discussions-join-181717.svg?logo=github)](https://github.com/tristanseltec/super-keyboard/discussions)
 
 **Brackets, Esc, Tab, Ctrl and arrows where your thumbs already are.**<br>
-Layouts and themes are plain files. Vietnamese is built in. One Rust engine for Android and the Ubuntu desktop.
+Layouts and themes are plain files. Vietnamese and an offline calculator are built in. One Rust engine for Android and Linux desktops, including CachyOS.
 
 [Install](#install) ·
 [Features](#features) ·
@@ -38,9 +38,9 @@ Layouts and themes are plain files. Vietnamese is built in. One Rust engine for 
 
 > [!NOTE]
 > **Pre-alpha, and moving fast.** The keyboard is feature-complete for v0.1 and types into
-> its own preview; first runs on more Ubuntu machines and Android phones are under way.
-> **Vietnamese already types into every app on Ubuntu** with your physical keyboard, through
-> the bundled IBus input method. Typing into other apps with the *on-screen* keys comes
+> its own preview and a local calculator; first runs on Linux desktops and Android phones
+> are under way. **Vietnamese types into IBus apps on Ubuntu and CachyOS** with your physical
+> keyboard, through the bundled IBus input method. Typing into other apps with the *on-screen* keys comes
 > next: the [Android system keyboard](#roadmap) (v0.2), then the [Ubuntu desktop](#roadmap)
 > (v0.3). Now is a great time to [get involved](#contributing).
 
@@ -70,7 +70,7 @@ the moments when a touchscreen is all you have and you still need to write code:
 <td width="50%" valign="top">
 
 **🇻🇳 Tiếng Việt built in.** Telex, VNI or VIQR on the on-screen keys, and on your physical
-keyboard in every Ubuntu app. One switch, one set of settings, in sync both ways. Most code
+keyboard in IBus apps on Ubuntu and CachyOS. One switch, one set of settings, in sync both ways. Most code
 and English type as written.
 
 </td>
@@ -114,7 +114,7 @@ Layouts and themes are data that can never run code or load anything.
 | | One-shot and locked modifiers: tap `ctrl` then `c` for `Ctrl+C`; tap twice to lock | ✅ Done |
 | | Long-press actions, key repeat for Backspace and arrows, space-bar cursor swipe (Shift selects) | ✅ Done |
 | **Tiếng Việt** | Telex, VNI and VIQR on the on-screen keys, with a VI / EN switch and live cheat sheets | ✅ Done |
-| | Vietnamese with the physical keyboard in every Ubuntu app (IBus), in sync with the app | ✅ Done |
+| | Vietnamese with the physical keyboard in IBus apps on Ubuntu and CachyOS, in sync with the app | ✅ Done |
 | | Shorthand (*gõ tắt*), English auto-restore, per-app VI / EN | 🗺️ v0.5 |
 | **Make it yours** | Layouts in TOML ("keyboard as code") with clear, located errors | ✅ Done |
 | | Modular sections (number row, brackets, terminal keys...) switched on or off and reordered per profile | ✅ Done |
@@ -122,11 +122,22 @@ Layouts and themes are data that can never run code or load anything.
 | | 24 themes with their own colours and fonts; your own themes as JSON | ✅ Done |
 | | Keyboard width, height and position as a share of the window, up to a full-window keyboard | ✅ Done |
 | | Settings screen, and a `settings.toml` that keeps your comments; files reload live on the desktop | ✅ Done |
-| **Platforms** | Dioxus app for Ubuntu desktop and Android, with an in-app preview; `.deb` and AppImage | 🧪 Desktop app tested in CI; first runs on real machines and Android devices in progress |
+| **Math** | Offline scientific calculator, statistics, common unit conversions, symbolic simplification/differentiation and real linear/quadratic solving | ✅ Done |
+| **Platforms** | Dioxus app for Linux desktops and Android; `.deb` and CachyOS/Arch `PKGBUILD` | 🧪 Desktop app tested in CI; first runs on real machines and Android devices in progress |
 | | Android system keyboard (IME) that types into any app, including Ctrl/Alt chords in Termux | 🔜 v0.2 |
 | | Ubuntu desktop keyboard that types into other windows (IBus, uinput, portal, XTest) | 🔜 v0.3 |
 | **Power features** | Snippets per language, auto-pairs, macros, per-app profiles, opt-in clipboard history | 🗺️ v0.4 |
 | | Use your phone as a dev keypad for your desktop | 🗺️ Later |
+
+The calculator works offline and takes input from either the focused text field or the
+on-screen keys. Scientific mode includes arithmetic, implicit multiplication, powers,
+factorials, constants, degree/radian trig functions, logarithms, roots and common
+functions. Statistics reports quartiles, modes, mean, median, variance and standard
+deviation. Unit conversion covers length, area, time, mass, temperature, volume, speed,
+data, pressure, energy, power and angles. Algebra mode simplifies numeric expressions,
+differentiates supported expressions, and solves real linear/quadratic polynomial
+equations; it is not a full computer algebra system (for example, it does not do symbolic
+integration or complex roots).
 
 ## Tiếng Việt
 
@@ -348,6 +359,30 @@ and adds the input source for you.
 
 </details>
 
+<details open>
+<summary><b>🐧 Build and install on CachyOS (Arch Linux)</b></summary>
+
+The repository includes an Arch `-git` package recipe. It builds the desktop app and
+Vietnamese IBus engine locally; no app store, account, or network feature is required.
+
+```sh
+sudo pacman -S --needed base-devel git rust pkgconf gtk3 webkit2gtk-4.1 \
+  xdotool libayatana-appindicator openssl librsvg ibus
+git clone https://github.com/tristanseltec/super-keyboard
+cd super-keyboard/packaging/arch
+makepkg -si
+ibus restart
+```
+
+Open **Super Keyboard** from the app launcher. Use the **calculate** button for the
+offline math panel. The on-screen keys enter the active expression while the calculator
+is open; the regular typing preview works as before when it is closed. For the physical
+keyboard Vietnamese method, add **Vietnamese (Super Keyboard)** in your desktop's input
+source settings. See [`packaging/arch/PKGBUILD`](packaging/arch/PKGBUILD) to review or
+adapt the package recipe before building.
+
+</details>
+
 <details>
 <summary><b>🤖 Run on Android</b></summary>
 
@@ -381,7 +416,7 @@ flowchart LR
     sink --> preview["Preview<br/>today"]
     sink -.-> android["Android InputConnection<br/>v0.2"]
     sink -.-> linux["IBus · uinput · portal · XTest<br/>v0.3"]
-    physical["Physical keyboard<br/>any Ubuntu app"] --> ibus["apps/super-keyboard-ibus<br/>IBus engine"]
+    physical["Physical keyboard<br/>IBus apps"] --> ibus["apps/super-keyboard-ibus<br/>IBus engine"]
     ibus --> composer2["Composer<br/>same rules"]
     files <-. "[vietnamese], both ways" .-> ibus
 ```
@@ -401,7 +436,8 @@ Wayland, are written up with their options in [docs/ARCHITECTURE.md](docs/ARCHIT
 | [`crates/core`](crates/core) | The engine: layouts, actions, gestures, the keyboard state machine, Vietnamese, output sinks |
 | [`crates/config`](crates/config) | Settings, layouts, themes and profiles from the config directory, with live reload |
 | [`crates/config/themes`](crates/config/themes) | The built-in themes and their JSON schema |
-| [`apps/super-keyboard`](apps/super-keyboard) | The Dioxus app for Ubuntu desktop and Android |
+| [`apps/super-keyboard`](apps/super-keyboard) | The Dioxus app for Linux desktops and Android |
+| [`packaging/arch`](packaging/arch) | CachyOS/Arch package recipe, desktop launcher and IBus component |
 | [`apps/super-keyboard-ibus`](apps/super-keyboard-ibus) | The Vietnamese input method for IBus, with its end-to-end tests |
 | [`docs`](docs) | [Architecture](docs/ARCHITECTURE.md), [customizing](docs/CUSTOMIZING.md), the [roadmap](docs/ROADMAP.md) and the [brand](docs/BRAND.md) |
 

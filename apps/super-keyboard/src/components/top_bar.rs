@@ -25,6 +25,7 @@ pub fn TopBar() -> Element {
         (keyboard.layer().name.clone(), keyboard.layer_index() == 0)
     };
     let settings_open = (state.panel)() == Panel::Settings;
+    let calculator_open = (state.panel)() == Panel::Calculator;
     let vi = state.config.read().settings.vietnamese;
     let vi_title = if vi.enabled {
         format!(
@@ -68,6 +69,13 @@ pub fn TopBar() -> Element {
                         "{title}"
                     }
                 }
+            }
+            button {
+                class: "bar-button",
+                aria_pressed: calculator_open,
+                aria_label: "Calculator",
+                onclick: move |_| state.toggle_panel(Panel::Calculator),
+                "calculate"
             }
             button {
                 class: "bar-button",

@@ -241,6 +241,90 @@ code {
     }
 }
 
+/* ---- Calculator --------------------------------------------------------- */
+
+.calculator {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+    padding: 12px;
+    overflow: auto;
+}
+
+.calculator-modes,
+.calculator-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.calculator-mode {
+    min-height: 34px;
+    padding: 4px 12px;
+    border: 1px solid var(--key-pressed);
+    border-radius: var(--radius);
+    background: var(--key-special);
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+}
+
+.calculator-mode[aria-selected="true"] {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.calculator-help,
+.calculator-hint {
+    margin: 0;
+    color: var(--muted);
+}
+
+.calculator-input,
+.calculator-variable input {
+    min-height: 42px;
+    padding: 8px 12px;
+    border: 1px solid var(--key-pressed);
+    border-radius: var(--radius);
+    background: var(--key);
+    color: var(--text);
+    font: inherit;
+}
+
+.calculator-input {
+    width: 100%;
+    font-family: var(--preview-font-family);
+}
+
+.calculator-variable {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 18rem;
+}
+
+.calculator-variable input {
+    width: 5rem;
+}
+
+.calculator-result {
+    margin: 0;
+    padding: 12px;
+    border: 1px solid var(--key-pressed);
+    border-radius: var(--radius);
+    background: var(--panel);
+    font-family: var(--preview-font-family);
+    overflow-wrap: anywhere;
+}
+
+.calculator-result.error {
+    border-color: var(--warning);
+    color: var(--warning);
+}
+
 /* ---- Settings ----------------------------------------------------------- */
 
 .settings {

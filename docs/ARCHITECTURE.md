@@ -1,7 +1,7 @@
 # Architecture
 
-Super Keyboard is one Rust engine with one Dioxus UI, running on Ubuntu desktop and
-Android. The engine decides *what* to type; small platform "sinks" decide *how* it
+Super Keyboard is one Rust engine with one Dioxus UI, running on Linux desktops (including
+CachyOS) and Android. The engine decides *what* to type; small platform "sinks" decide *how* it
 reaches the focused application.
 
 ## Overview
@@ -12,7 +12,7 @@ reaches the focused application.
 └──────────────┬────────────────────────────────────────────────────────┘
                │ chosen layout, gesture timing, theme and style
 ┌──────────────▼──────────────── apps/super-keyboard (Dioxus 0.7) ─────────────────────────┐
-│  TopBar · Notices · Preview · SettingsPanel · KeyboardView      (later) Layout editor     │
+│  TopBar · Notices · Preview · Calculator · SettingsPanel · KeyboardView                   │
 └──────────────┬──────────────────────────────────────────────────────────▲─────────────────┘
                │ press / move / release (pointer, key, x, time)            │ layer, latches, pressed keys
 ┌──────────────▼──────────────────── crates/core (super-keyboard-core) ────┴─────────────────┐
@@ -130,6 +130,13 @@ so the on-screen and physical keyboards always type the same way.
 **Sinks are the platform boundary.** `OutputSink::emit(Output)` is the only interface a
 platform backend implements. `PreviewSink` (an in-app text buffer and event log) is the
 reference implementation used by the app today and by tests.
+
+**The calculator is local and keyboard-driven.** The app's calculator panel shares the
+on-screen keyboard; while the panel is active, text and Backspace are routed to its
+expression field instead of the preview. Its small math module evaluates scientific
+expressions, summarizes numeric data, converts common units, simplifies expressions,
+differentiates supported functions, and solves real linear and quadratic equations. It
+has no network, telemetry, expression history, or third-party CAS runtime.
 
 ## Platform integration: the hard parts
 

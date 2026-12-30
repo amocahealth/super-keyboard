@@ -1,0 +1,25 @@
+pkgbase = super-keyboard-git
+	pkgdesc = Developer-focused on-screen keyboard with an offline scientific calculator
+	pkgver = 0.1.0
+	pkgrel = 1
+	url = https://github.com/tristanseltec/super-keyboard
+	arch = x86_64
+	license = MIT
+	license = Apache-2.0
+	makedepends = cargo
+	makedepends = rust
+	makedepends = pkgconf
+	makedepends = git
+	depends = gtk3
+	depends = webkit2gtk-4.1
+	depends = xdotool
+	depends = libayatana-appindicator
+	depends = openssl
+	depends = librsvg
+	depends = ibus
+	provides = super-keyboard
+	conflicts = super-keyboard
+	source = super-keyboard-git::git+https://github.com/tristanseltec/super-keyboard.git#branch=main
+	sha256sums = SKIP
+
+pkgname = super-keyboard-git

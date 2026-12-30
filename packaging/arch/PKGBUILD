@@ -1,0 +1,39 @@
+# Maintainer: Super Keyboard contributors
+pkgname=super-keyboard-git
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Developer-focused on-screen keyboard with an offline scientific calculator"
+arch=('x86_64')
+url="https://github.com/tristanseltec/super-keyboard"
+license=('MIT' 'Apache-2.0')
+depends=('gtk3' 'webkit2gtk-4.1' 'xdotool' 'libayatana-appindicator' 'openssl' 'librsvg' 'ibus')
+makedepends=('cargo' 'rust' 'pkgconf' 'git')
+provides=('super-keyboard')
+conflicts=('super-keyboard')
+source=("$pkgname::git+https://github.com/tristanseltec/super-keyboard.git#branch=main")
+sha256sums=('SKIP')
+
+pkgver() {
+    cd "$srcdir/$pkgname"
+    local version
+    version="$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)"
+    printf '%s.r%s.g%s' "$version" "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+build() {
+    cd "$srcdir/$pkgname"
+    cargo build --release --locked -p super-keyboard -p super-keyboard-ibus
+}
+
+package() {
+    cd "$srcdir/$pkgname"
+    install -Dm755 target/release/super-keyboard "$pkgdir/usr/bin/super-keyboard"
+    install -Dm755 target/release/super-keyboard-ibus \
+        "$pkgdir/usr/lib/super-keyboard/super-keyboard-ibus"
+    install -Dm644 apps/super-keyboard/assets/icons/256x256.png \
+        "$pkgdir/usr/share/icons/hicolor/256x256/apps/super-keyboard.png"
+    install -Dm644 packaging/arch/super-keyboard.desktop \
+        "$pkgdir/usr/share/applications/super-keyboard.desktop"
+    install -Dm644 packaging/arch/super-keyboard.xml \
+        "$pkgdir/usr/share/ibus/component/super-keyboard.xml"
+}

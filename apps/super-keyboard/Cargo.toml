@@ -1,6 +1,6 @@
 [package]
 name = "super-keyboard"
-description = "A developer-focused virtual keyboard for Ubuntu desktop and Android."
+description = "A developer-focused Linux and Android keyboard with an offline scientific calculator."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

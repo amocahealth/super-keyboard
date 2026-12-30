@@ -44,6 +44,7 @@ pub enum Panel {
     #[default]
     Preview,
     Settings,
+    Calculator,
 }
 
 /// Everything components share. Cheap to copy: every field is a handle.
@@ -262,6 +263,8 @@ impl AppState {
             panel
         };
         self.panel.set(next);
+        self.keyboard
+            .set_calculator_active(next == Panel::Calculator);
     }
 
     /// Brings the keyboard in line with the configuration.

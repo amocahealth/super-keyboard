@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Super Keyboard
+Comment=Developer-focused virtual keyboard and scientific calculator
+Exec=super-keyboard
+Icon=super-keyboard
+Terminal=false
+Type=Application
+Categories=Utility;Accessibility;

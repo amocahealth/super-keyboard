@@ -9,8 +9,8 @@ use dioxus::{
     prelude::*,
 };
 use super_keyboard_core::{
-    AutoPair, Composer, GestureConfig, Gestures, KeyId, Keyboard, Keymap, OutputSink, PointerId,
-    PressKind, PreviewSink, Trigger, VietnameseOptions,
+    AutoPair, Composer, GestureConfig, Gestures, KeyCode, KeyId, Keyboard, Keymap, NamedKey,
+    Output, OutputSink, PointerId, PressKind, PreviewSink, Trigger, VietnameseOptions,
 };
 
 use crate::time;
@@ -21,6 +21,9 @@ use crate::time;
 pub struct KeyboardController {
     pub keyboard: Signal<Keyboard>,
     pub sink: Signal<PreviewSink>,
+    /// Text entered through the on-screen keys while the calculator is active.
+    pub calculator_input: Signal<String>,
+    calculator_active: Signal<bool>,
     /// Telex, VNI or VIQR typing, between the keyboard and auto-pairing.
     pub vietnamese: Signal<Composer>,
     /// Brackets and quotes typed in pairs, between the composer and the
@@ -39,6 +42,8 @@ impl KeyboardController {
         Self {
             keyboard: Signal::new(Keyboard::new(keymap)),
             sink: Signal::new(PreviewSink::default()),
+            calculator_input: Signal::new(String::new()),
+            calculator_active: Signal::new(false),
             vietnamese: Signal::new(Composer::new(vietnamese)),
             pairs: CopyValue::new(AutoPair::default()),
             pressed: Signal::new(Vec::new()),
@@ -147,6 +152,10 @@ impl KeyboardController {
         self.pairs.write().reset();
     }
 
+    pub fn set_calculator_active(&mut self, active: bool) {
+        self.calculator_active.set(active);
+    }
+
     fn dispatch(&mut self, triggers: Vec<Trigger>) {
         if triggers.is_empty() {
             return;
@@ -159,6 +168,12 @@ impl KeyboardController {
                 .collect()
         };
         if !outputs.is_empty() {
+            if self.calculator_active() {
+                for output in outputs {
+                    self.edit_calculator_input(output);
+                }
+                return;
+            }
             let mut pairs = self.pairs.write();
             let mut composer = self.vietnamese.write();
             let mut sink = self.sink.write();
@@ -171,6 +186,32 @@ impl KeyboardController {
                     }
                 }
             }
+        }
+    }
+
+    fn calculator_active(&self) -> bool {
+        *self.calculator_active.peek()
+    }
+
+    fn edit_calculator_input(&mut self, output: Output) {
+        let mut input = self.calculator_input.write();
+        match output {
+            Output::Text(text) => input.push_str(&text),
+            Output::Key {
+                key: KeyCode::Named(NamedKey::Backspace),
+                mods,
+            } if mods.is_empty() => {
+                input.pop();
+            }
+            Output::Key {
+                key: KeyCode::Named(NamedKey::Space),
+                mods,
+            } if mods.is_empty() => input.push(' '),
+            Output::Key {
+                key: KeyCode::Char(character),
+                mods,
+            } if mods.is_empty() => input.push(character),
+            _ => {}
         }
     }
 
@@ -268,6 +309,25 @@ mod tests {
             // `q` has a hold action, so its tap fires on a quick release.
             tap(&mut controller, &Action::Text("q".into()));
             assert_eq!(text(&controller), "aq");
+        });
+    }
+
+    #[test]
+    fn calculator_mode_routes_on_screen_text_and_backspace_without_changing_preview() {
+        with_controller(|mut controller| {
+            controller.set_calculator_active(true);
+            tap(&mut controller, &Action::Text("q".into()));
+            tap(&mut controller, &Action::Text("w".into()));
+            assert_eq!(controller.calculator_input.peek().as_str(), "qw");
+            assert_eq!(text(&controller), "");
+
+            tap(&mut controller, &Action::Key(NamedKey::Backspace));
+            assert_eq!(controller.calculator_input.peek().as_str(), "q");
+
+            controller.set_calculator_active(false);
+            tap(&mut controller, &Action::Text("a".into()));
+            assert_eq!(text(&controller), "a");
+            assert_eq!(controller.calculator_input.peek().as_str(), "q");
         });
     }
 
