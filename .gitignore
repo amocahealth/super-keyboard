@@ -16,3 +16,4 @@
 # Local agent state
 .claude/worktrees/
 __pycache__/
+packaging/
