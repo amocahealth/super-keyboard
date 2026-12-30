@@ -69,7 +69,7 @@ the moments when a touchscreen is all you have and you still need to write code:
 </td>
 <td width="50%" valign="top">
 
-**🇻🇳 Tiếng Việt built in.** Telex, VNI or VIQR on the on-screen keys, and on your physical
+**Tiếng Việt built in.** Telex, VNI or VIQR on the on-screen keys, and on your physical
 keyboard in IBus apps on Ubuntu and CachyOS. One switch, one set of settings, in sync both ways. Most code
 and English type as written.
 
