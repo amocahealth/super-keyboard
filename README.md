@@ -1,5 +1,7 @@
 <div align="center">
 
+<h1>Super Keyboard</h1>
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/banner-dark.png">
   <source media="(prefers-color-scheme: light)" srcset="docs/images/banner-light.png">
@@ -12,7 +14,7 @@
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-7aa2f7.svg)](#license)
 [![Rust 1.88+](https://img.shields.io/badge/rust-1.88%2B-ff9e64.svg?logo=rust)](https://www.rust-lang.org)
 [![Dioxus 0.7](https://img.shields.io/badge/Dioxus-0.7-bb9af7.svg)](https://dioxuslabs.com)
-[![Platforms: CachyOS, Ubuntu and Android](https://img.shields.io/badge/platforms-CachyOS%20%7C%20Ubuntu%20%7C%20Android-3ddc84.svg)](#install)
+[![Platforms: CachyOS, Ubuntu and Android](https://img.shields.io/badge/platforms-CachyOS%20%7C%20Ubuntu%20%7C%20Android-3ddc84.svg)](#getting-started)
 [![Tiếng Việt: Telex, VNI and VIQR](https://img.shields.io/badge/Ti%E1%BA%BFng%20Vi%E1%BB%87t-Telex%20%7C%20VNI%20%7C%20VIQR-da251d.svg)](#tiếng-việt)
 <br>
 [![Status: pre-alpha](https://img.shields.io/badge/status-pre--alpha-orange.svg)](docs/ROADMAP.md)
@@ -22,11 +24,12 @@
 **Brackets, Esc, Tab, Ctrl and arrows where your thumbs already are.**<br>
 Layouts and themes are plain files. Vietnamese and an offline calculator are built in. One Rust engine for Android and Linux desktops, including CachyOS.
 
-[Install](#install) ·
+[Getting started](#getting-started) ·
 [Features](#features) ·
 [Tiếng Việt](#tiếng-việt) ·
 [Themes](#themes) ·
 [Make it yours](#make-it-yours) ·
+[Codebase](#how-it-works) ·
 [Roadmap](#roadmap) ·
 [Contributing](#contributing)
 
@@ -124,6 +127,7 @@ Layouts and themes are data that can never run code or load anything.
 | | 24 themes with their own colours and fonts; your own themes as JSON | ✅ Done |
 | | Keyboard width, height and position as a share of the window, up to a full-window keyboard | ✅ Done |
 | | Settings screen, and a `settings.toml` that keeps your comments; files reload live on the desktop | ✅ Done |
+| | Optional bracket and quote auto-pairing (off by default) | ✅ Done |
 | **Math** | Offline scientific calculator, statistics, common unit conversions, symbolic simplification/differentiation and real linear/quadratic solving | ✅ Done |
 | **Platforms** | Dioxus app for Linux desktops and Android; `.deb` and CachyOS/Arch `PKGBUILD` | 🧪 Desktop app tested in CI; first runs on real machines and Android devices in progress |
 | | Android system keyboard (IME) that types into any app, including Ctrl/Alt chords in Termux | 🔜 v0.2 |
@@ -330,7 +334,7 @@ themes/midnight.json   `colors.acent` is not a theme colour (known: bg, panel, k
 
 📖 **[The customizing guide](docs/CUSTOMIZING.md)** covers every option, key and colour.
 
-## Install
+## Getting started
 
 Super Keyboard is pre-alpha, so for now you build it from source; signed packages on
 GitHub Releases, a PPA and Flathub are on the [v1.0 roadmap](docs/ROADMAP.md#v10-ready-for-everyone).
@@ -472,7 +476,7 @@ Wayland, are written up with their options in [docs/ARCHITECTURE.md](docs/ARCHIT
 | **v0.1** Tiếng Việt | Telex and VNI on screen, and with the physical keyboard in every Ubuntu app | ✅ Done |
 | **v0.2** Android system keyboard | Enable it in Android settings; type into any app, Termux chords and Vietnamese included | 🔜 Next |
 | **v0.3** Ubuntu desktop keyboard | Type into the focused app on GNOME (Wayland and X11) without taking focus | 🗺️ Planned |
-| **v0.4** Power features | Snippets, auto-pairs, macros, per-app profiles, a visual layout editor | 🗺️ Planned |
+| **v0.4** Power features | Snippets, macros, per-app profiles, a visual layout editor | 🗺️ Planned |
 | **v0.5** Better Vietnamese | Shorthand, English auto-restore, per-app VI / EN, a Vietnamese UI | 🗺️ Planned |
 | **v1.0** Ready for everyone | Signed packages in the usual stores, stable formats, accessibility and security reviews | 🗺️ Planned |
 
@@ -488,8 +492,8 @@ Super Keyboard is early, so there is room to shape it, and it is looking for col
 |---|---|
 | 🤖 An **Android** developer (Kotlin, `InputMethodService`, JNI) | [Host the Dioxus UI inside an InputMethodService](https://github.com/tristanseltec/super-keyboard/issues/10) |
 | 🐧 A **Linux desktop** developer (Wayland, GNOME, IBus, uinput) | [A keyboard window that never takes focus](https://github.com/tristanseltec/super-keyboard/issues/13), then the [IBus sink](https://github.com/tristanseltec/super-keyboard/issues/25) |
-| 🇻🇳 A **Vietnamese** typist or input-method developer | Try the Telex, VNI and VIQR rules on your own writing and [report a word that types wrong](https://github.com/tristanseltec/super-keyboard/issues/new); [a Vietnamese letters section](https://github.com/tristanseltec/super-keyboard/issues/39) is a good first issue, and [shorthand](https://github.com/tristanseltec/super-keyboard/issues/34) is next |
-| 🦀 A **Rust or Dioxus** developer | [Good first issues](https://github.com/tristanseltec/super-keyboard/labels/good%20first%20issue) such as [auto-pair brackets](https://github.com/tristanseltec/super-keyboard/issues/17) |
+| A **Vietnamese** typist or input-method developer | This project supports Vietnamese. Help test the Telex, VNI and VIQR rules on your own writing and [report a word that types wrong](https://github.com/tristanseltec/super-keyboard/issues/new); [a Vietnamese letters section](https://github.com/tristanseltec/super-keyboard/issues/39) is a good first issue, and [shorthand](https://github.com/tristanseltec/super-keyboard/issues/34) is next |
+| 🦀 A **Rust or Dioxus** developer | Browse [good first issues](https://github.com/tristanseltec/super-keyboard/labels/good%20first%20issue) or start with the [codebase map](#how-it-works) |
 | ⌨️ A **keyboard and layout** nerd | Share a layout or a theme in [Discussions](https://github.com/tristanseltec/super-keyboard/discussions) |
 | 🎨 A **designer** | The [brand kit](docs/BRAND.md) is open: icons for Android, a docs site, a theme gallery |
 | 📱 A **tester** with an Android phone or an Ubuntu machine | [Run it on Ubuntu](https://github.com/tristanseltec/super-keyboard/issues/1) or [on Android](https://github.com/tristanseltec/super-keyboard/issues/2) and tell us what breaks |

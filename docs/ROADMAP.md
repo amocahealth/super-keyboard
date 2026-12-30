@@ -33,7 +33,7 @@ Every item below has to keep these true:
 | **v0.1** Tiếng Việt | Telex and VNI on the on-screen keys, and on the physical keyboard in every Ubuntu app | ✅ Done |
 | **v0.2** Android system keyboard | Enable it in Android settings; type into any app, Termux chords and Vietnamese included | 🔜 Next |
 | **v0.3** Ubuntu desktop keyboard | Type into the focused app on GNOME (Wayland and X11) without taking focus | 🗺️ Planned |
-| **v0.4** Power features | Snippets, auto-pairs, macros, per-app profiles, a visual layout editor | 🗺️ Planned |
+| **v0.4** Power features | Snippets, macros, per-app profiles, a visual layout editor | 🗺️ Planned |
 | **v0.5** Better Vietnamese | Shorthand, English auto-restore, per-app VI / EN, more methods, a Vietnamese UI | 🗺️ Planned |
 | **v1.0** Ready for everyone | Signed packages in the usual stores, stable file formats, accessibility and security reviews | 🗺️ Planned |
 
@@ -94,8 +94,8 @@ keyboard types into a focused terminal or editor without taking focus.
 
 ## v0.4: Developer power features
 
+- [x] Auto-pair brackets and quotes, as a toggle
 - [ ] Snippets with placeholders and language profiles: Rust, Python, TypeScript, shell, Git, Vim ([#16](https://github.com/tristanseltec/super-keyboard/issues/16))
-- [ ] Auto-pair brackets and quotes, as a toggle (**good first issue**, [#17](https://github.com/tristanseltec/super-keyboard/issues/17))
 - [ ] Record and replay macros ([#29](https://github.com/tristanseltec/super-keyboard/issues/29))
 - [ ] Per-app profiles: switch profile by Android package name or desktop window class ([#30](https://github.com/tristanseltec/super-keyboard/issues/30))
 - [ ] Clipboard history: opt-in, in memory, off in password fields ([#31](https://github.com/tristanseltec/super-keyboard/issues/31))
