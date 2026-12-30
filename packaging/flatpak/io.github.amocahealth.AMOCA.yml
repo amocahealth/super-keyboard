@@ -38,6 +38,10 @@ modules:
       - install -Dm0755 target/release/super-keyboard /app/bin/AMOCA
       - install -Dm0644 packaging/flatpak/io.github.amocahealth.AMOCA.desktop /app/share/applications/io.github.amocahealth.AMOCA.desktop
       - install -Dm0644 packaging/flatpak/io.github.amocahealth.AMOCA.metainfo.xml /app/share/metainfo/io.github.amocahealth.AMOCA.metainfo.xml
+      - install -Dm0644 apps/super-keyboard/assets/icons/64x64.png /app/share/icons/hicolor/64x64/apps/io.github.amocahealth.AMOCA.png
+      - install -Dm0644 apps/super-keyboard/assets/icons/128x128.png /app/share/icons/hicolor/128x128/apps/io.github.amocahealth.AMOCA.png
+      - install -Dm0644 apps/super-keyboard/assets/icons/256x256.png /app/share/icons/hicolor/256x256/apps/io.github.amocahealth.AMOCA.png
+      - install -Dm0644 apps/super-keyboard/assets/icons/512x512.png /app/share/icons/hicolor/512x512/apps/io.github.amocahealth.AMOCA.png
       - install -Dm0644 apps/super-keyboard/assets/icons/super-keyboard.svg /app/share/icons/hicolor/scalable/apps/io.github.amocahealth.AMOCA.svg
       - install -Dm0644 docs/THIRD_PARTY_NOTICES.md /app/share/doc/AMOCA/THIRD_PARTY_NOTICES.md
     sources:

@@ -3,6 +3,11 @@
 # dx build output and generated Android project
 /apps/*/target
 .dx/
+# Flatpak build output
+/.flatpak-builder/
+/build-dir/
+/flatpak-repo/
+/AMOCA.flatpak
 # Editors and OS
 .idea/
 .vscode/
