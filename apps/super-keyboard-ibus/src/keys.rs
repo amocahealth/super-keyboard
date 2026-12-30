@@ -6,7 +6,9 @@
 //! arrow, a shortcut, or when the application moves the cursor. Keys the engine
 //! does not use are left to the application.
 
-use super_keyboard_core::{Composer, InputMethod, VietnameseOptions};
+use super_keyboard_core::{
+    Composer, InputMethod, JapaneseComposer, JapaneseOptions, VietnameseOptions,
+};
 
 /// X keysyms the engine looks at.
 pub mod keysym {
@@ -54,20 +56,32 @@ pub struct Response {
 }
 
 /// The engine's typing state.
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Default)]
 pub struct KeyHandler {
     composer: Composer,
+    japanese: JapaneseComposer,
 }
 
 impl KeyHandler {
     pub fn new(options: VietnameseOptions) -> Self {
         Self {
             composer: Composer::new(options),
+            japanese: JapaneseComposer::default(),
         }
+    }
+
+    pub fn with_options(options: VietnameseOptions, japanese: JapaneseOptions) -> Self {
+        let mut handler = Self::new(options);
+        handler.japanese.set_options(japanese);
+        handler
     }
 
     pub fn options(&self) -> VietnameseOptions {
         self.composer.options()
+    }
+
+    pub fn japanese_options(&self) -> JapaneseOptions {
+        self.japanese.options()
     }
 
     /// Changes the options. Returns the syllable in progress, which the caller
@@ -81,19 +95,36 @@ impl KeyHandler {
         (!pending.is_empty()).then_some(pending)
     }
 
+    pub fn set_japanese_options(&mut self, options: JapaneseOptions) -> Option<String> {
+        if options == self.japanese.options() {
+            return None;
+        }
+        let pending = self.japanese.take();
+        self.japanese.set_options(options);
+        pending
+    }
+
     /// The syllable being typed, shown as pre-edit text.
     pub fn preedit(&self) -> String {
-        self.composer.composing()
+        if self.japanese.options().enabled {
+            self.japanese.composing()
+        } else {
+            self.composer.composing()
+        }
     }
 
     /// Forgets the syllable without committing it. IBus commits pre-edit text
     /// itself when focus leaves or the application resets the input.
     pub fn reset(&mut self) {
         self.composer.reset();
+        self.japanese.reset();
     }
 
     /// Handles one key event from IBus.
     pub fn key(&mut self, keyval: u32, state: u32) -> Response {
+        if self.japanese.options().enabled {
+            return self.japanese_key(keyval, state);
+        }
         let pass = Response::default();
         if state & mask::RELEASE != 0 || !self.options().enabled || is_modifier(keyval) {
             return pass;
@@ -126,6 +157,70 @@ impl KeyHandler {
             // Enter, Tab, arrows and the rest: finish, then let the
             // application have the key.
             None => self.finish(None, false),
+        }
+    }
+
+    fn japanese_key(&mut self, keyval: u32, state: u32) -> Response {
+        let pass = Response::default();
+        if state & mask::RELEASE != 0 || is_modifier(keyval) {
+            return pass;
+        }
+        if state & mask::SHORTCUT != 0 {
+            return self.finish_japanese(None, false);
+        }
+        if keyval == keysym::BACKSPACE {
+            return Response {
+                handled: self.japanese.backspace(),
+                commit: None,
+            };
+        }
+
+        if let Some(c) = printable(keyval) {
+            if c.is_ascii_alphabetic() && self.japanese.push_key(c) {
+                return Response {
+                    handled: true,
+                    commit: None,
+                };
+            }
+            if c == ' ' && self.japanese.is_composing() {
+                if self.japanese.is_converting() {
+                    self.japanese.cycle_candidate(1);
+                } else {
+                    self.japanese.convert_or_next();
+                }
+                return Response {
+                    handled: true,
+                    commit: None,
+                };
+            }
+            if self.japanese.is_converting()
+                && let Some(index) = c
+                    .to_digit(10)
+                    .and_then(|digit| digit.checked_sub(1))
+                    .and_then(|digit| usize::try_from(digit).ok())
+                && index < self.japanese.candidates().len()
+            {
+                self.japanese.select_candidate(index);
+                return Response {
+                    handled: true,
+                    commit: None,
+                };
+            }
+            if self.japanese.is_composing() {
+                return self.finish_japanese(Some(c), true);
+            }
+            return pass;
+        }
+
+        self.finish_japanese(None, false)
+    }
+
+    fn finish_japanese(&mut self, key: Option<char>, handled: bool) -> Response {
+        let mut text = self.japanese.take().unwrap_or_default();
+        text.extend(key);
+        Response {
+            handled,
+            commit: (!text.is_empty()).then_some(text),
         }
     }
 
@@ -307,6 +402,34 @@ mod tests {
                 commit: Some("x2".into())
             }
         );
+    }
+
+    #[test]
+    fn japanese_preedit_converts_cycles_selects_and_commits_candidates() {
+        let mut handler = KeyHandler::with_options(
+            VietnameseOptions::default(),
+            JapaneseOptions {
+                enabled: true,
+                ..JapaneseOptions::default()
+            },
+        );
+        for key in "nihon".chars() {
+            assert!(handler.key(key as u32, 0).handled);
+        }
+        assert_eq!(handler.preedit(), "にほん");
+        let converted = handler.key(' ' as u32, 0);
+        assert!(converted.handled);
+        assert_eq!(handler.preedit(), "日本");
+
+        assert!(handler.key(' ' as u32, 0).handled);
+        let first = handler.key('1' as u32, 0);
+        assert!(first.handled);
+        assert_eq!(first.commit, None);
+        let expected = handler.preedit();
+        let committed = handler.key(keysym::RETURN, 0);
+        assert_eq!(committed.commit.as_deref(), Some(expected.as_str()));
+        assert!(!committed.handled);
+        assert_eq!(handler.preedit(), "");
     }
 
     #[test]

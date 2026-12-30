@@ -8,7 +8,7 @@
 use std::sync::{Arc, Mutex, MutexGuard};
 
 use super_keyboard_config::{ConfigDir, Fingerprint, UserConfig};
-use super_keyboard_core::VietnameseOptions;
+use super_keyboard_core::{JapaneseOptions, VietnameseOptions};
 
 /// The settings, shared by every engine instance and the watcher.
 #[derive(Debug, Clone)]
@@ -45,8 +45,12 @@ impl Shared {
         self.state().config.settings.vietnamese
     }
 
-    /// Reads the files again if they changed. Returns whether the Vietnamese
-    /// options changed.
+    pub fn japanese_options(&self) -> JapaneseOptions {
+        self.state().config.settings.japanese
+    }
+
+    /// Reads the files again if they changed. Returns whether either input
+    /// method's options changed.
     pub fn poll(&self) -> bool {
         let mut state = self.state();
         let Some(dir) = state.config.dir.clone() else {
@@ -57,18 +61,33 @@ impl Shared {
             return false;
         }
         state.fingerprint = Some(current);
-        let before = state.config.settings.vietnamese;
+        let before = (
+            state.config.settings.vietnamese,
+            state.config.settings.japanese,
+        );
         state.config = state.config.reload();
-        state.config.settings.vietnamese != before
+        before
+            != (
+                state.config.settings.vietnamese,
+                state.config.settings.japanese,
+            )
     }
 
     /// Changes the options and saves them. They apply even when they cannot be
     /// saved (no config directory, or a `settings.toml` with mistakes in it);
     /// the error says why.
     pub fn update(&self, change: impl FnOnce(&mut VietnameseOptions)) -> Result<(), String> {
+        self.update_input_settings(|vietnamese, _| change(vietnamese))
+    }
+
+    /// Updates both mutually exclusive input methods as one settings change.
+    pub fn update_input_settings(
+        &self,
+        change: impl FnOnce(&mut VietnameseOptions, &mut JapaneseOptions),
+    ) -> Result<(), String> {
         let mut state = self.state();
         let mut settings = state.config.settings.clone();
-        change(&mut settings.vietnamese);
+        change(&mut settings.vietnamese, &mut settings.japanese);
         if settings == state.config.settings {
             return Ok(());
         }
@@ -84,7 +103,7 @@ mod tests {
     use std::fs;
 
     use super::*;
-    use super_keyboard_core::InputMethod;
+    use super_keyboard_core::{InputMethod, KanaScript};
 
     #[test]
     fn edits_on_either_side_are_seen_by_the_other() {
@@ -115,9 +134,23 @@ mod tests {
         let saved = fs::read_to_string(dir.settings_file()).unwrap();
         assert!(saved.starts_with("# mine\n"), "{saved}");
         assert!(saved.contains("enabled = false"), "{saved}");
-        let app = UserConfig::load(Some(dir));
+        let app = UserConfig::load(Some(dir.clone()));
         assert!(!app.settings.vietnamese.enabled);
         assert_eq!(app.settings.vietnamese.method, InputMethod::Vni);
+
+        engine
+            .update_input_settings(|vietnamese, japanese| {
+                vietnamese.enabled = false;
+                japanese.enabled = true;
+                japanese.script = KanaScript::Katakana;
+            })
+            .unwrap();
+        let saved = fs::read_to_string(dir.settings_file()).unwrap();
+        assert!(saved.contains("[japanese]\nenabled = true"), "{saved}");
+        assert!(saved.contains("script = \"katakana\""), "{saved}");
+        let app = UserConfig::load(Some(dir));
+        assert!(app.settings.japanese.enabled);
+        assert_eq!(app.settings.japanese.script, KanaScript::Katakana);
     }
 
     #[test]

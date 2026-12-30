@@ -2,10 +2,10 @@
 pkgname=super-keyboard-git
 pkgver=0.1.0
 pkgrel=1
-pkgdesc="Developer-focused on-screen keyboard with an offline scientific calculator"
+pkgdesc="Developer-focused keyboard with Vietnamese and Japanese input and an offline calculator"
 arch=('x86_64')
 url="https://github.com/tristanseltec/super-keyboard"
-license=('MIT' 'Apache-2.0')
+license=('MIT' 'Apache-2.0' 'BSD-3-Clause' 'custom:NAIST-2003' 'custom:CC-BY-2.0-FR')
 depends=('gtk3' 'webkit2gtk-4.1' 'xdotool' 'libayatana-appindicator' 'openssl' 'librsvg' 'ibus')
 makedepends=('cargo' 'rust' 'pkgconf' 'git')
 provides=('super-keyboard')
@@ -36,4 +36,8 @@ package() {
         "$pkgdir/usr/share/applications/super-keyboard.desktop"
     install -Dm644 packaging/arch/super-keyboard.xml \
         "$pkgdir/usr/share/ibus/component/super-keyboard.xml"
+    install -Dm644 docs/THIRD_PARTY_NOTICES.md \
+        "$pkgdir/usr/share/doc/super-keyboard/THIRD_PARTY_NOTICES.md"
+    install -Dm644 docs/THIRD_PARTY_NOTICES.md \
+        "$pkgdir/usr/share/licenses/$pkgname/THIRD_PARTY_NOTICES.md"
 }

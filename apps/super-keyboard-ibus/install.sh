@@ -1,29 +1,28 @@
 #!/usr/bin/env bash
-# Installs the Super Keyboard Vietnamese engine for IBus from source, so the
-# physical keyboard types Telex, VNI or VIQR in every application.
+# Installs the Super Keyboard Vietnamese and Japanese engines for IBus from
+# source, so the physical keyboard can type in every application.
 #
 #   apps/super-keyboard-ibus/install.sh              build, install, add the input source
 #   apps/super-keyboard-ibus/install.sh --uninstall  remove it again
 #
-# Installing the .deb does the same (except adding the input source). Needs
-# sudo for two files: the engine in /usr/libexec and its component file in
-# /usr/share/ibus/component, where IBus looks.
+# Installing the .deb does the same (except adding the input sources). Needs
+# sudo for the engine, component file, and Japanese dictionary notices.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 root="$(cd "$here/../.." && pwd)"
 bin=/usr/libexec/super-keyboard-ibus
 component=/usr/share/ibus/component/super-keyboard.xml
-source="('ibus', 'super-keyboard')"
+notices=/usr/share/doc/super-keyboard/THIRD_PARTY_NOTICES.md
 
 sources() { gsettings get org.gnome.desktop.input-sources sources 2>/dev/null || echo "@a(ss) []"; }
 
 if [ "${1:-}" = "--uninstall" ]; then
     current="$(sources)"
-    if [[ "$current" == *"$source"* ]]; then
-        updated="$(python3 -c 'import ast,sys; s=ast.literal_eval(sys.argv[1].removeprefix("@a(ss) ")); print([x for x in s if x != ("ibus","super-keyboard")])' "$current")"
+    if [[ "$current" == *"super-keyboard"* ]]; then
+        updated="$(python3 -c 'import ast,sys; s=ast.literal_eval(sys.argv[1].removeprefix("@a(ss) ")); removed={("ibus","super-keyboard"),("ibus","super-keyboard-japanese")}; print([x for x in s if x not in removed])' "$current")"
         gsettings set org.gnome.desktop.input-sources sources "$updated"
     fi
-    sudo rm -f "$bin" "$component"
+    sudo rm -f "$bin" "$component" "$notices"
     ibus write-cache --system >/dev/null 2>&1 || true
     ibus restart >/dev/null 2>&1 || true
     echo "Removed the Super Keyboard input method."
@@ -35,9 +34,10 @@ command -v ibus >/dev/null || { echo "IBus is not installed: sudo apt install ib
 echo "Building the engine..."
 cargo build --release -p super-keyboard-ibus --manifest-path "$root/Cargo.toml"
 
-echo "Installing $bin and $component (sudo)..."
+echo "Installing IBus engines and their notices (sudo)..."
 sudo install -Dm755 "$root/target/release/super-keyboard-ibus" "$bin"
 sudo install -Dm644 "$here/data/super-keyboard.xml" "$component"
+sudo install -Dm644 "$root/docs/THIRD_PARTY_NOTICES.md" "$notices"
 sudo ibus write-cache --system >/dev/null 2>&1 || true
 
 echo "Restarting IBus..."
@@ -45,16 +45,16 @@ ibus restart >/dev/null 2>&1 || true
 for _ in $(seq 30); do ibus list-engine 2>/dev/null | grep -q super-keyboard && break; sleep 0.5; done
 
 current="$(sources)"
-if [[ "$current" != *"$source"* ]] && command -v gsettings >/dev/null; then
-    updated="$(python3 -c 'import ast,sys; s=ast.literal_eval(sys.argv[1].removeprefix("@a(ss) ")); s.append(("ibus","super-keyboard")); print(s)' "$current")"
+if command -v gsettings >/dev/null; then
+    updated="$(python3 -c 'import ast,sys; s=ast.literal_eval(sys.argv[1].removeprefix("@a(ss) ")); wanted=[("ibus","super-keyboard"),("ibus","super-keyboard-japanese")]; print(s+[x for x in wanted if x not in s])' "$current")"
     gsettings set org.gnome.desktop.input-sources sources "$updated"
-    echo "Added \"Vietnamese (Super Keyboard)\" to your input sources."
+    echo "Added Vietnamese and Japanese (Super Keyboard) to your input sources."
 fi
 
 cat <<'MSG'
 
 Done. Switch input source with Super+Space, or from the indicator in the top
-bar. The indicator shows VI or EN and has a menu for Telex / VNI / VIQR; the same
-switches are in the Super Keyboard app (VI button, Tiếng Việt settings), and
-the two stay in sync.
+bar. Choose Vietnamese (Super Keyboard) or Japanese (Super Keyboard); each
+source enables its language and shares settings with the corresponding app
+toggle. Japanese candidates cycle with Space and are selected with number keys.
 MSG

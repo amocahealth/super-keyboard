@@ -35,6 +35,12 @@ pub fn TopBar() -> Element {
     } else {
         "Vietnamese: off. Tap to type Vietnamese.".to_owned()
     };
+    let ja = state.config.read().settings.japanese;
+    let ja_title = if ja.enabled {
+        format!("Japanese ({}): on. Tap for plain keys.", ja.script.label())
+    } else {
+        "Japanese: off. Tap to type Japanese.".to_owned()
+    };
 
     rsx! {
         header { class: "bar",
@@ -56,6 +62,16 @@ pub fn TopBar() -> Element {
                 onclick: move |_| state.toggle_vietnamese(),
                 span { class: "lang-code", if vi.enabled { "VI" } else { "EN" } }
                 span { class: "lang-method", "{vi.method.label()}" }
+            }
+            button {
+                class: "lang-toggle",
+                role: "switch",
+                aria_checked: ja.enabled,
+                aria_label: "Japanese typing",
+                title: "{ja_title}",
+                onclick: move |_| state.toggle_japanese(),
+                span { class: "lang-code", if ja.enabled { "JA" } else { "ja" } }
+                span { class: "lang-method", "{ja.script.label()}" }
             }
             select {
                 class: "profile-picker",

@@ -9,8 +9,9 @@ use dioxus::{
     prelude::*,
 };
 use super_keyboard_core::{
-    AutoPair, Composer, GestureConfig, Gestures, KeyCode, KeyId, Keyboard, Keymap, NamedKey,
-    Output, OutputSink, PointerId, PressKind, PreviewSink, Trigger, VietnameseOptions,
+    AutoPair, Composer, GestureConfig, Gestures, JapaneseComposer, JapaneseOptions, KeyCode, KeyId,
+    Keyboard, Keymap, NamedKey, Output, OutputSink, PointerId, PressKind, PreviewSink, Trigger,
+    VietnameseOptions,
 };
 
 use crate::time;
@@ -26,6 +27,8 @@ pub struct KeyboardController {
     calculator_active: Signal<bool>,
     /// Telex, VNI or VIQR typing, between the keyboard and auto-pairing.
     pub vietnamese: Signal<Composer>,
+    /// Romaji and kana-kanji composition for Japanese typing.
+    pub japanese: Signal<JapaneseComposer>,
     /// Brackets and quotes typed in pairs, between the composer and the
     /// sink. Not reactive: nothing draws it.
     pairs: CopyValue<AutoPair>,
@@ -38,13 +41,19 @@ pub struct KeyboardController {
 
 impl KeyboardController {
     /// Creates the controller's state in the current scope. Call it from a hook.
-    pub fn new(keymap: Keymap, config: GestureConfig, vietnamese: VietnameseOptions) -> Self {
+    pub fn new(
+        keymap: Keymap,
+        config: GestureConfig,
+        vietnamese: VietnameseOptions,
+        japanese: JapaneseOptions,
+    ) -> Self {
         Self {
             keyboard: Signal::new(Keyboard::new(keymap)),
             sink: Signal::new(PreviewSink::default()),
             calculator_input: Signal::new(String::new()),
             calculator_active: Signal::new(false),
             vietnamese: Signal::new(Composer::new(vietnamese)),
+            japanese: Signal::new(JapaneseComposer::new(japanese)),
             pairs: CopyValue::new(AutoPair::default()),
             pressed: Signal::new(Vec::new()),
             gestures: CopyValue::new(Gestures::new(config)),
@@ -135,6 +144,29 @@ impl KeyboardController {
         }
     }
 
+    pub fn set_japanese(&mut self, options: JapaneseOptions) {
+        if self.japanese.peek().options() != options {
+            self.japanese.write().set_options(options);
+        }
+    }
+
+    pub fn select_japanese_candidate(&mut self, index: usize) {
+        let outputs = self.japanese.write().select_candidate_output(index);
+        if outputs.is_empty() {
+            return;
+        }
+        let mut pairs = self.pairs.write();
+        let mut composer = self.vietnamese.write();
+        let mut sink = self.sink.write();
+        for output in outputs {
+            for output in composer.process(output) {
+                for output in pairs.process(output) {
+                    sink.emit(output);
+                }
+            }
+        }
+    }
+
     /// Whether an opening bracket or quote types its closer too.
     pub fn auto_pair(&self) -> bool {
         self.pairs.peek().enabled()
@@ -149,6 +181,7 @@ impl KeyboardController {
     pub fn clear_preview(&mut self) {
         self.sink.write().clear();
         self.vietnamese.write().reset();
+        self.japanese.write().reset();
         self.pairs.write().reset();
     }
 
@@ -176,13 +209,16 @@ impl KeyboardController {
             }
             let mut pairs = self.pairs.write();
             let mut composer = self.vietnamese.write();
+            let mut japanese = self.japanese.write();
             let mut sink = self.sink.write();
             // The composer first, so a bracket or quote the input method marks
             // with (VIQR `(`, Telex `[`) becomes a letter before it can pair.
             for output in outputs {
-                for output in composer.process(output) {
-                    for output in pairs.process(output) {
-                        sink.emit(output);
+                for output in japanese.process_output(output) {
+                    for output in composer.process(output) {
+                        for output in pairs.process(output) {
+                            sink.emit(output);
+                        }
                     }
                 }
             }
@@ -266,6 +302,7 @@ mod tests {
                     Keymap::builtin(),
                     GestureConfig::default(),
                     VietnameseOptions::default(),
+                    JapaneseOptions::default(),
                 )
             });
             rsx! {}
@@ -375,6 +412,24 @@ mod tests {
             assert_eq!(text(&controller), "việ");
             controller.clear_preview();
             assert_eq!(controller.vietnamese.peek().composing(), "");
+        });
+    }
+
+    #[test]
+    fn japanese_composes_converts_and_selects_candidates_in_the_preview() {
+        with_controller(|mut controller| {
+            controller.set_japanese(JapaneseOptions {
+                enabled: true,
+                ..JapaneseOptions::default()
+            });
+            for c in ["n", "i", "h", "o", "n"] {
+                tap(&mut controller, &Action::Text(c.into()));
+            }
+            assert_eq!(text(&controller), "にほん");
+            tap(&mut controller, &Action::Key(NamedKey::Space));
+            assert_eq!(text(&controller), "日本");
+            controller.select_japanese_candidate(0);
+            assert_eq!(text(&controller), "日本");
         });
     }
 

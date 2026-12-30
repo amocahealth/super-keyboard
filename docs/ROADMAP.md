@@ -2,7 +2,7 @@
 
 **Where Super Keyboard is going:** the keyboard you reach for when a touchscreen is all
 you have and you still need to write code, on your phone, your tablet and your Linux
-desktop. It types into every app, in English and in Vietnamese. Layouts, themes and
+desktop. It types into every app, in English, Vietnamese and Japanese. Layouts, themes and
 settings are files you own, and it never phones home.
 
 Each milestone is a [GitHub milestone](https://github.com/tristanseltec/super-keyboard/milestones),
@@ -31,7 +31,8 @@ Every item below has to keep these true:
 |---|---|---|
 | **v0.1** MVP keyboard | Type a Rust function and Vim commands in the app, on Ubuntu and Android | 🟢 Features done; first device runs open |
 | **v0.1** Tiếng Việt | Telex and VNI on the on-screen keys, and on the physical keyboard in every Ubuntu app | ✅ Done |
-| **v0.2** Android system keyboard | Enable it in Android settings; type into any app, Termux chords and Vietnamese included | 🔜 Next |
+| **v0.1** 日本語 | Offline romaji, kana and kanji conversion with candidate selection in the app and IBus | ✅ Done |
+| **v0.2** Android system keyboard | Enable it in Android settings; type into any app, with Termux chords, Vietnamese and Japanese | 🔜 Next |
 | **v0.3** Ubuntu desktop keyboard | Type into the focused app on GNOME (Wayland and X11) without taking focus | 🗺️ Planned |
 | **v0.4** Power features | Snippets, macros, per-app profiles, a visual layout editor | 🗺️ Planned |
 | **v0.5** Better Vietnamese | Shorthand, English auto-restore, per-app VI / EN, more methods, a Vietnamese UI | 🗺️ Planned |
@@ -68,13 +69,13 @@ physical keyboard in any Ubuntu app, from one set of settings.
 ## v0.2: Android system keyboard
 
 **Done when** Super Keyboard can be enabled in Android settings and types into any app,
-including Ctrl and Alt chords in Termux, and Vietnamese.
+including Ctrl and Alt chords in Termux, Vietnamese and Japanese.
 
 - [ ] Spike and decision: host the Dioxus UI inside an `InputMethodService` ([#10](https://github.com/tristanseltec/super-keyboard/issues/10), [options](ARCHITECTURE.md#android-running-as-the-system-keyboard))
 - [ ] Android sink: `commitText`, `sendKeyEvent` with meta state, `deleteSurroundingText` ([#11](https://github.com/tristanseltec/super-keyboard/issues/11))
 - [ ] Vietnamese through `setComposingText`, so the syllable is underlined in the app as on the desktop ([#21](https://github.com/tristanseltec/super-keyboard/issues/21))
 - [ ] Respect the editor: password fields, the Enter action (Go, Send, Search), input types ([#12](https://github.com/tristanseltec/super-keyboard/issues/12))
-- [ ] Onboarding: enable the keyboard, pick a profile, try Vietnamese ([#22](https://github.com/tristanseltec/super-keyboard/issues/22))
+- [ ] Onboarding: enable the keyboard, pick a profile, try Vietnamese or Japanese ([#22](https://github.com/tristanseltec/super-keyboard/issues/22))
 - [ ] Measure touch-to-commit latency against the 16 ms budget ([#23](https://github.com/tristanseltec/super-keyboard/issues/23))
 - [ ] Haptic and sound feedback on key press (each a setting, off by default for sound) ([#24](https://github.com/tristanseltec/super-keyboard/issues/24))
 

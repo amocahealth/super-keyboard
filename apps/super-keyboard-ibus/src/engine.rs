@@ -3,7 +3,7 @@
 
 use std::sync::{Arc, Mutex};
 
-use super_keyboard_core::{InputMethod, ToneStyle, VietnameseOptions};
+use super_keyboard_core::{InputMethod, JapaneseOptions, KanaScript, ToneStyle, VietnameseOptions};
 use zbus::{
     Connection, ObjectServer, fdo, interface,
     message::Header,
@@ -19,6 +19,8 @@ use crate::{
 
 /// The engine's name in IBus and in the desktop's input sources.
 pub const ENGINE_NAME: &str = "super-keyboard";
+/// Japanese input source, backed by the same engine and shared settings.
+pub const JAPANESE_ENGINE_NAME: &str = "super-keyboard-japanese";
 /// The bus name the engine process owns.
 pub const COMPONENT_NAME: &str = "org.freedesktop.IBus.SuperKeyboard";
 pub const FACTORY_PATH: &str = "/org/freedesktop/IBus/Factory";
@@ -45,7 +47,7 @@ impl Factory {
         name: String,
         #[zbus(object_server)] server: &ObjectServer,
     ) -> fdo::Result<OwnedObjectPath> {
-        if name != ENGINE_NAME {
+        if name != ENGINE_NAME && name != JAPANESE_ENGINE_NAME {
             return Err(fdo::Error::InvalidArgs(format!("no engine `{name}`")));
         }
         self.next_id += 1;
@@ -54,7 +56,9 @@ impl Factory {
             self.next_id
         ))
         .map_err(|err| fdo::Error::Failed(err.to_string()))?;
-        server.at(&path, Engine::new(self.shared.clone())).await?;
+        server
+            .at(&path, Engine::new(self.shared.clone(), &name))
+            .await?;
         server
             .at(
                 &path,
@@ -112,8 +116,15 @@ pub struct Engine {
 }
 
 impl Engine {
-    fn new(shared: Shared) -> Self {
-        let handler = KeyHandler::new(shared.options());
+    fn new(shared: Shared, engine_name: &str) -> Self {
+        let japanese_engine = engine_name == JAPANESE_ENGINE_NAME;
+        if let Err(err) = shared.update_input_settings(|vietnamese, japanese| {
+            vietnamese.enabled = !japanese_engine;
+            japanese.enabled = japanese_engine;
+        }) {
+            eprintln!("super-keyboard-ibus: input mode not saved: {err}");
+        }
+        let handler = KeyHandler::with_options(shared.options(), shared.japanese_options());
         Self {
             shared,
             handler,
@@ -125,11 +136,19 @@ impl Engine {
     /// they changed. Returns whether they changed.
     pub async fn refresh(&mut self, emitter: &SignalEmitter<'_>) -> zbus::Result<bool> {
         let options = self.shared.options();
-        if options == self.handler.options() {
+        let japanese = self.shared.japanese_options();
+        if options == self.handler.options() && japanese == self.handler.japanese_options() {
             return Ok(false);
         }
-        let pending = self.handler.set_options(options);
-        self.flush(emitter, pending).await?;
+        let mut pending = self.handler.set_options(options).unwrap_or_default();
+        pending.push_str(
+            &self
+                .handler
+                .set_japanese_options(japanese)
+                .unwrap_or_default(),
+        );
+        self.flush(emitter, (!pending.is_empty()).then_some(pending))
+            .await?;
         Ok(true)
     }
 
@@ -160,7 +179,14 @@ impl Engine {
 
     /// Sends the menu to the desktop.
     pub async fn show_menu(&self, emitter: &SignalEmitter<'_>) -> zbus::Result<()> {
-        Self::register_properties(emitter, wire::prop_list(&menu(self.handler.options()))).await
+        Self::register_properties(
+            emitter,
+            wire::prop_list(&menu(
+                self.handler.options(),
+                self.handler.japanese_options(),
+            )),
+        )
+        .await
     }
 
     /// Forgets the syllable: IBus commits the pre-edit text itself on focus
@@ -194,7 +220,25 @@ impl Engine {
     ) {
         let checked = state == 1;
         let changed = match name.as_str() {
-            "InputMode" => self.shared.update(|o| o.enabled = !o.enabled),
+            "InputMode" => self.shared.update_input_settings(|vietnamese, japanese| {
+                if japanese.enabled {
+                    japanese.enabled = false;
+                } else {
+                    vietnamese.enabled = !vietnamese.enabled;
+                }
+            }),
+            "Japanese" => self.shared.update_input_settings(|vietnamese, japanese| {
+                japanese.enabled = checked;
+                if checked {
+                    vietnamese.enabled = false;
+                }
+            }),
+            "Script.hiragana" if checked => self
+                .shared
+                .update_input_settings(|_, japanese| japanese.script = KanaScript::Hiragana),
+            "Script.katakana" if checked => self
+                .shared
+                .update_input_settings(|_, japanese| japanese.script = KanaScript::Katakana),
             key if key.starts_with("Method.") => match method_of(key) {
                 Some(method) if checked => self.shared.update(|o| o.method = method),
                 _ => return,
@@ -297,26 +341,53 @@ impl Engine {
 }
 
 /// The engine's entries in the desktop's input indicator. `InputMode`'s
-/// symbol (VI or EN) is what GNOME shows in the top bar.
-fn menu(options: VietnameseOptions) -> Vec<Prop> {
+/// symbol (VI, JA or EN) is what GNOME shows in the top bar.
+fn menu(options: VietnameseOptions, japanese: JapaneseOptions) -> Vec<Prop> {
     let on = options.enabled;
     let mut mode = Prop::new(
         "InputMode",
         PropKind::Normal,
         if on {
             "Tiếng Việt is on: switch to English"
+        } else if japanese.enabled {
+            "Japanese is on: switch to English"
         } else {
             "English: switch to Tiếng Việt"
         },
     );
-    mode.symbol = if on { "VI" } else { "EN" }.to_owned();
+    mode.symbol = if on {
+        "VI"
+    } else if japanese.enabled {
+        "JA"
+    } else {
+        "EN"
+    }
+    .to_owned();
     mode.tooltip = "Shared with the Super Keyboard app".to_owned();
     let radio = |key: &str, label: &str, checked: bool| Prop {
         checked,
         ..Prop::new(key, PropKind::Radio, label)
     };
     let separator = |key: &str| Prop::new(key, PropKind::Separator, "");
-    let mut items = vec![mode, separator("Separator.method")];
+    let mut items = vec![
+        mode,
+        Prop {
+            checked: japanese.enabled,
+            ..Prop::new("Japanese", PropKind::Toggle, "Japanese input")
+        },
+        separator("Separator.script"),
+        radio(
+            "Script.hiragana",
+            "Hiragana",
+            japanese.script == KanaScript::Hiragana,
+        ),
+        radio(
+            "Script.katakana",
+            "Katakana",
+            japanese.script == KanaScript::Katakana,
+        ),
+        separator("Separator.method"),
+    ];
     items.extend(InputMethod::ALL.map(|method| {
         radio(
             &format!("Method.{}", method.name()),
@@ -365,6 +436,7 @@ fn open_app() {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use super_keyboard_config::ConfigDir;
 
     #[test]
     fn the_menu_shows_the_settings() {
@@ -373,24 +445,49 @@ mod tests {
             method: InputMethod::Vni,
             ..VietnameseOptions::default()
         };
-        let items = menu(options);
+        let items = menu(options, JapaneseOptions::default());
         assert_eq!(items[0].symbol, "VI");
         let checked: Vec<&str> = items
             .iter()
             .filter(|p| p.checked)
             .map(|p| p.key.as_str())
             .collect();
-        assert_eq!(checked, ["Method.vni", "Tone.classic", "CheckSpelling"]);
-        assert_eq!(menu(VietnameseOptions::default())[0].symbol, "EN");
+        assert_eq!(
+            checked,
+            [
+                "Script.hiragana",
+                "Method.vni",
+                "Tone.classic",
+                "CheckSpelling"
+            ]
+        );
+        assert_eq!(
+            menu(VietnameseOptions::default(), JapaneseOptions::default())[0].symbol,
+            "EN"
+        );
+        assert_eq!(
+            menu(
+                VietnameseOptions::default(),
+                JapaneseOptions {
+                    enabled: true,
+                    ..JapaneseOptions::default()
+                }
+            )[0]
+            .symbol,
+            "JA"
+        );
     }
 
     #[test]
     fn the_menu_offers_every_method() {
         for method in InputMethod::ALL {
-            let items = menu(VietnameseOptions {
-                method,
-                ..VietnameseOptions::default()
-            });
+            let items = menu(
+                VietnameseOptions {
+                    method,
+                    ..VietnameseOptions::default()
+                },
+                JapaneseOptions::default(),
+            );
             let key = format!("Method.{}", method.name());
             let item = items.iter().find(|p| p.key == key);
             assert!(item.is_some_and(|p| p.checked), "{key}");
@@ -398,5 +495,26 @@ mod tests {
         }
         assert_eq!(method_of("Method.unikey"), None);
         assert_eq!(method_of("Tone.classic"), None);
+    }
+
+    #[test]
+    fn selecting_an_input_source_enables_and_syncs_its_language() {
+        let temp = tempfile::tempdir().unwrap();
+        let dir = ConfigDir::new(temp.path());
+        let settings_file = dir.settings_file();
+        let shared = Shared::load_from(Some(dir));
+
+        let japanese = Engine::new(shared.clone(), JAPANESE_ENGINE_NAME);
+        assert!(japanese.handler.japanese_options().enabled);
+        assert!(!japanese.handler.options().enabled);
+        assert!(
+            std::fs::read_to_string(settings_file)
+                .unwrap()
+                .contains("enabled = true")
+        );
+
+        let vietnamese = Engine::new(shared, ENGINE_NAME);
+        assert!(!vietnamese.handler.japanese_options().enabled);
+        assert!(vietnamese.handler.options().enabled);
     }
 }

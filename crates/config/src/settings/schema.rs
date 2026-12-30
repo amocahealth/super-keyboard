@@ -12,7 +12,10 @@ use crate::{
     profile::{ProfileFile, is_valid_name, validate_profiles},
     style::{Style, StyleValue, StyleVar},
 };
-use super_keyboard_core::{Arrangement, InputMethod, ToneStyle, UnicodeForm, VietnameseOptions};
+use super_keyboard_core::{
+    Arrangement, InputMethod, JapaneseOptions, KanaScript, ToneStyle, UnicodeForm,
+    VietnameseOptions,
+};
 
 #[derive(Debug, Default, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "kebab-case")]
@@ -29,6 +32,8 @@ pub(super) struct SettingsFile {
     preview: PreviewFile,
     #[serde(default)]
     vietnamese: VietnameseFile,
+    #[serde(default)]
+    japanese: JapaneseFile,
     #[serde(default)]
     style: StyleFile,
     #[serde(default)]
@@ -119,6 +124,28 @@ impl VietnameseFile {
     }
 }
 
+/// `[japanese]`: romaji and kana-kanji typing.
+#[derive(Debug, Default, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "kebab-case")]
+struct JapaneseFile {
+    enabled: Option<bool>,
+    script: Option<String>,
+}
+
+impl JapaneseFile {
+    fn validate(self) -> Result<JapaneseOptions, SettingsError> {
+        Ok(JapaneseOptions {
+            enabled: self.enabled.unwrap_or_default(),
+            script: match self.script {
+                None => KanaScript::default(),
+                Some(name) => {
+                    KanaScript::from_name(&name).ok_or(SettingsError::UnknownKanaScript(name))?
+                }
+            },
+        })
+    }
+}
+
 /// `[style]` holds variables for every theme; `[style.dark]` and
 /// `[style.light]` hold variables for dark or light themes only. (Unknown names land in `both` and are
 /// reported by validation, so `deny_unknown_fields` is not needed here.)
@@ -153,6 +180,11 @@ impl SettingsFile {
                 Some(name) => theme_name("dark-theme", name)?,
             },
         };
+        let vietnamese = self.vietnamese.validate()?;
+        let japanese = self.japanese.validate()?;
+        if vietnamese.enabled && japanese.enabled {
+            return Err(SettingsError::MultipleInputMethods);
+        }
         Ok(Settings {
             profile,
             theme,
@@ -164,7 +196,8 @@ impl SettingsFile {
                     .show_log
                     .unwrap_or(PreviewSettings::default().show_log),
             },
-            vietnamese: self.vietnamese.validate()?,
+            vietnamese,
+            japanese,
             style: self.style.validate()?,
             menu: Arrangement {
                 order: self.menu.order,
@@ -366,6 +399,21 @@ mod tests {
                 .vietnamese
                 .method,
             super_keyboard_core::InputMethod::Viqr
+        );
+        assert_eq!(
+            Settings::from_toml("[japanese]\nenabled = true\nscript = \"katakana\"")
+                .unwrap()
+                .japanese
+                .script,
+            super_keyboard_core::KanaScript::Katakana
+        );
+        assert_eq!(
+            error("[japanese]\nscript = \"romaji\""),
+            "`japanese.script` must be \"hiragana\" or \"katakana\", not \"romaji\""
+        );
+        assert_eq!(
+            error("[vietnamese]\nenabled = true\n[japanese]\nenabled = true"),
+            "only one of `[vietnamese].enabled` and `[japanese].enabled` may be true"
         );
         assert!(error("[vietnamese]\ntelex-w = \"no\"").contains("invalid type"));
         assert_eq!(

@@ -44,6 +44,10 @@ pub enum SettingsError {
     UnknownToneStyle(String),
     #[error("`vietnamese.unicode-form` must be \"nfc\" or \"nfd\", not {0:?}")]
     UnknownUnicodeForm(String),
+    #[error("`japanese.script` must be \"hiragana\" or \"katakana\", not {0:?}")]
+    UnknownKanaScript(String),
+    #[error("only one of `[vietnamese].enabled` and `[japanese].enabled` may be true")]
+    MultipleInputMethods,
     #[error("unknown style variable `{path}` (known: {known})")]
     UnknownStyleVar { path: String, known: String },
     #[error("`{path}`: {reason}")]

@@ -39,6 +39,8 @@ you can rely on it if you cannot install the webview libraries locally.
 | `crates/core/src/layout/` | Layouts and sections; `arrangement.rs` (on/off and order), `keymap.rs` (what the keyboard runs), `schema.rs`, `resolve.rs` (validation), `error.rs` |
 | `crates/core/src/gesture/` | Tap, hold, repeat and swipe timing, as a clock-free state machine |
 | `crates/core/src/engine/` | The `Keyboard` state machine: layers, modifier latches, chords |
+| `crates/core/src/japanese.rs` | Japanese composer and on-screen output adaptation |
+| `crates/core/src/japanese/` | Kana script adaptation and the offline kana-kanji backend adapter |
 | `crates/core/src/output/` | `Output`, `OutputSink`, the preview's `TextBuffer` and `PreviewSink` |
 | `crates/core/tests/properties.rs` | Property tests for the engine |
 | `crates/core/layouts/dev.toml` | The built-in developer layout |
@@ -99,6 +101,17 @@ the layers that show it. Presets are data too: add a `[[profiles]]` entry to
 `crates/config/presets.toml`. A test checks that presets only name sections the built-in
 layout has. Document both in `docs/CUSTOMIZING.md`.
 Tests in each of those files show the pattern.
+
+## Improving Japanese input
+
+The core composer is shared by the app and IBus; keep host-specific key behavior in
+`apps/super-keyboard-ibus/src/keys.rs` and UI behavior in the app components. Romaji and
+dictionary data currently come from JIME, so language-data corrections should go to
+[upstream JIME](https://github.com/takumiymd/jime). Kana display rules live separately
+in `crates/core/src/japanese/kana.rs`; backend integration lives in
+`crates/core/src/japanese/conversion.rs`. When adapting or upgrading either, add a
+focused regression test in the corresponding core module. See
+[`docs/THIRD_PARTY_NOTICES.md`](docs/THIRD_PARTY_NOTICES.md) for dictionary attribution.
 
 ## Reporting bugs and security issues
 

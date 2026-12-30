@@ -1,14 +1,13 @@
-//! `super-keyboard-ibus`: Vietnamese typing with the physical keyboard, in
-//! every application, as an IBus input method engine.
+//! `super-keyboard-ibus`: Vietnamese and Japanese typing with the physical
+//! keyboard, in every application, as IBus input method engines.
 //!
-//! It uses the same Telex, VNI and VIQR rules as the on-screen keyboard and shares
-//! its `[vietnamese]` settings through `settings.toml`, so switching VI / EN or
-//! the method on either side changes both.
+//! It shares the app's `[vietnamese]` and `[japanese]` settings through
+//! `settings.toml`, so switching input modes on either side changes both.
 //!
 //! ```text
 //! super-keyboard-ibus --ibus        started by IBus (the installed component)
 //! super-keyboard-ibus --register    run now and register with the running IBus,
-//!                                   no install needed: then `ibus engine super-keyboard`
+//!                                   no install needed: choose either IBus source
 //! super-keyboard-ibus --xml [EXEC]  print the component file for /usr/share/ibus/component
 //! ```
 
@@ -19,7 +18,9 @@ mod wire;
 
 use std::{env, fs, path::PathBuf, process::ExitCode, time::Duration};
 
-use engine::{COMPONENT_NAME, ENGINE_NAME, Engine, Engines, FACTORY_PATH, Factory};
+use engine::{
+    COMPONENT_NAME, ENGINE_NAME, Engine, Engines, FACTORY_PATH, Factory, JAPANESE_ENGINE_NAME,
+};
 use sync::Shared;
 use wire::{Component, EngineDesc};
 use zbus::Connection;
@@ -47,7 +48,7 @@ fn main() -> ExitCode {
         }
         Some("--help" | "-h") => {
             println!(
-                "super-keyboard-ibus: Vietnamese typing (Telex, VNI, VIQR) for IBus, shared with Super Keyboard\n\n\
+                "super-keyboard-ibus: Vietnamese and Japanese typing for IBus, shared with Super Keyboard\n\n\
                  --ibus              run as started by IBus\n\
                  --register          register with the running IBus now (no install needed)\n\
                  --xml [EXEC]        print the IBus component file"
@@ -67,30 +68,45 @@ fn current_exe() -> String {
         .unwrap_or_else(|_| "/usr/libexec/super-keyboard-ibus".to_owned())
 }
 
-/// What IBus lists: one engine, Vietnamese, on top of the US layout.
+/// What IBus lists: Vietnamese and Japanese engines on top of the US layout.
 fn component(exec: String) -> Component {
     Component {
         name: COMPONENT_NAME,
-        description: "Super Keyboard: Vietnamese typing with Telex, VNI or VIQR",
+        description: "Super Keyboard: Vietnamese and Japanese typing",
         version: env!("CARGO_PKG_VERSION"),
         license: "MIT OR Apache-2.0",
         author: "Super Keyboard contributors",
         homepage: "https://github.com/tristanseltec/super-keyboard",
         exec,
-        engines: vec![EngineDesc {
-            name: ENGINE_NAME,
-            longname: "Vietnamese (Super Keyboard)",
-            description: "Telex, VNI and VIQR, shared with the Super Keyboard on-screen keyboard",
-            language: "vi",
-            license: "MIT OR Apache-2.0",
-            author: "Super Keyboard contributors",
-            // Installed by the .deb into the hicolor icon theme.
-            icon: "super-keyboard".to_owned(),
-            layout: "us",
-            symbol: "VI",
-            setup: "/usr/bin/super-keyboard".to_owned(),
-            version: env!("CARGO_PKG_VERSION"),
-        }],
+        engines: vec![
+            EngineDesc {
+                name: ENGINE_NAME,
+                longname: "Vietnamese (Super Keyboard)",
+                description: "Telex, VNI and VIQR, shared with the Super Keyboard on-screen keyboard",
+                language: "vi",
+                license: "MIT OR Apache-2.0",
+                author: "Super Keyboard contributors",
+                // Installed by the .deb into the hicolor icon theme.
+                icon: "super-keyboard".to_owned(),
+                layout: "us",
+                symbol: "VI",
+                setup: "/usr/bin/super-keyboard".to_owned(),
+                version: env!("CARGO_PKG_VERSION"),
+            },
+            EngineDesc {
+                name: JAPANESE_ENGINE_NAME,
+                longname: "Japanese (Super Keyboard)",
+                description: "Romaji to kana and kanji, with offline candidates",
+                language: "ja",
+                license: "MIT OR Apache-2.0",
+                author: "Super Keyboard contributors",
+                icon: "super-keyboard".to_owned(),
+                layout: "us",
+                symbol: "JA",
+                setup: "/usr/bin/super-keyboard".to_owned(),
+                version: env!("CARGO_PKG_VERSION"),
+            },
+        ],
     }
 }
 
@@ -143,7 +159,8 @@ async fn run(register: bool) -> Result<(), String> {
             .await
             .map_err(|err| format!("IBus refused the component: {err}"))?;
         eprintln!(
-            "super-keyboard-ibus: registered. Switch to it with `ibus engine {ENGINE_NAME}`; \
+            "super-keyboard-ibus: registered. Switch to it with `ibus engine {ENGINE_NAME}` or \
+             `ibus engine {JAPANESE_ENGINE_NAME}`; \
              Ctrl+C stops it."
         );
     }
@@ -231,13 +248,26 @@ mod tests {
     }
 
     #[test]
+    fn the_arch_component_has_both_sources_and_the_arch_engine_path() {
+        let arch_exec = "/usr/lib/super-keyboard/super-keyboard-ibus --ibus";
+        let generated = component(arch_exec.into()).to_xml();
+        let packaged = include_str!("../../../packaging/arch/super-keyboard.xml");
+        assert_eq!(
+            packaged, generated,
+            "regenerate with: super-keyboard-ibus --xml \"{arch_exec}\" > packaging/arch/super-keyboard.xml"
+        );
+    }
+
+    #[test]
     fn the_component_file_names_the_engine() {
         let xml = component("/usr/libexec/super-keyboard-ibus --ibus".into()).to_xml();
         for part in [
             "<name>org.freedesktop.IBus.SuperKeyboard</name>",
             "<exec>/usr/libexec/super-keyboard-ibus --ibus</exec>",
             "<name>super-keyboard</name>",
+            "<name>super-keyboard-japanese</name>",
             "<language>vi</language>",
+            "<language>ja</language>",
             "<layout>us</layout>",
         ] {
             assert!(xml.contains(part), "{part}\n{xml}");

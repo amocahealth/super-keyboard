@@ -65,6 +65,7 @@ impl AppState {
             config.keymap(),
             config.settings.keys.gesture_config(),
             config.settings.vietnamese,
+            config.settings.japanese,
         );
         keyboard.set_auto_pair(config.settings.keys.auto_pair);
         Self {
@@ -253,6 +254,19 @@ impl AppState {
     pub fn toggle_vietnamese(&mut self) {
         self.update_settings(|settings| {
             settings.vietnamese.enabled = !settings.vietnamese.enabled;
+            if settings.vietnamese.enabled {
+                settings.japanese.enabled = false;
+            }
+        });
+    }
+
+    /// Switches Japanese typing on or off, disabling Vietnamese when enabled.
+    pub fn toggle_japanese(&mut self) {
+        self.update_settings(|settings| {
+            settings.japanese.enabled = !settings.japanese.enabled;
+            if settings.japanese.enabled {
+                settings.vietnamese.enabled = false;
+            }
         });
     }
 
@@ -269,19 +283,21 @@ impl AppState {
 
     /// Brings the keyboard in line with the configuration.
     fn sync_keyboard(&mut self) {
-        let (keymap, gestures, auto_pair, vietnamese) = {
+        let (keymap, gestures, auto_pair, vietnamese, japanese) = {
             let config = self.config.peek();
             (
                 config.keymap(),
                 config.settings.keys.gesture_config(),
                 config.settings.keys.auto_pair,
                 config.settings.vietnamese,
+                config.settings.japanese,
             )
         };
         self.keyboard.set_keymap(keymap);
         self.keyboard.set_gesture_config(gestures);
         self.keyboard.set_auto_pair(auto_pair);
         self.keyboard.set_vietnamese(vietnamese);
+        self.keyboard.set_japanese(japanese);
     }
 }
 
@@ -440,6 +456,21 @@ mod tests {
                 state.keyboard.vietnamese.peek().options().method,
                 super_keyboard_core::InputMethod::Vni
             );
+        });
+    }
+
+    #[test]
+    fn the_japanese_switch_reaches_the_keyboard_and_disables_vietnamese() {
+        with_state(AppEnv::isolated(), |mut state| {
+            state.toggle_japanese();
+            assert!(state.config.peek().settings.japanese.enabled);
+            assert!(state.keyboard.japanese.peek().options().enabled);
+            assert!(!state.config.peek().settings.vietnamese.enabled);
+
+            state.toggle_vietnamese();
+            assert!(state.config.peek().settings.vietnamese.enabled);
+            assert!(!state.config.peek().settings.japanese.enabled);
+            assert!(!state.keyboard.japanese.peek().options().enabled);
         });
     }
 

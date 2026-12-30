@@ -107,6 +107,13 @@ telex-brackets = false
 # for the rare app that needs that.
 unicode-form = "nfc"
 
+# Type Japanese with romaji; Space opens offline kana-kanji candidates.
+# Only one of [vietnamese].enabled and [japanese].enabled may be true.
+[japanese]
+enabled = false
+# Kana shown while composing and in candidates: "hiragana" or "katakana".
+script = "hiragana"
+
 # Changes to the theme: for every theme, then for dark or light themes only.
 # Values are CSS colours (#7aa2f7, rgb(...), oklch(...), colour names), lengths
 # (6px, 0.5rem, calc(...)), font weights (normal, bold, 500) and installed fonts
@@ -269,6 +276,21 @@ impl SettingsDocument {
                     unicode_form,
                     vi.unicode_form == default_vi.unicode_form,
                 )
+        });
+
+        let (ja, default_ja) = (&settings.japanese, &defaults.japanese);
+        edit_section(root, "japanese", |table| {
+            set(
+                table,
+                "enabled",
+                Scalar::Bool(ja.enabled),
+                ja.enabled == default_ja.enabled,
+            ) | set(
+                table,
+                "script",
+                Scalar::Str(ja.script.name().into()),
+                ja.script == default_ja.script,
+            )
         });
 
         let show_log = settings.preview.show_log;
@@ -617,6 +639,18 @@ accent = "#ff9e64"
         let text = saved(None, |s| s.vietnamese.enabled = true);
         assert!(text.contains("\nenabled = true\n"), "{text}");
         assert!(text.contains("# \"telex\": s f r x j"), "{text}");
+    }
+
+    #[test]
+    fn saves_japanese_input_options() {
+        use super_keyboard_core::KanaScript;
+        let text = saved(Some(TEMPLATE), |settings| {
+            settings.japanese.enabled = true;
+            settings.japanese.script = KanaScript::Katakana;
+        });
+        assert!(text.contains("[japanese]\nenabled = true"), "{text}");
+        assert!(text.contains("script = \"katakana\""), "{text}");
+        assert!(text.contains("# Type Japanese with romaji"), "{text}");
     }
 
     #[test]

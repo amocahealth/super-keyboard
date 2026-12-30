@@ -13,6 +13,7 @@
 //!   backends implement, and the in-app [`PreviewSink`].
 //! - [`vietnamese`]: Telex, VNI and VIQR typing, as a [`Composer`] that rewrites
 //!   output on its way to the sink.
+//! - [`japanese`]: modular romaji composition and offline kana-kanji candidates.
 //!
 //! A front end wires them together:
 //!
@@ -46,6 +47,7 @@
 pub mod action;
 pub mod engine;
 pub mod gesture;
+pub mod japanese;
 pub mod layout;
 pub mod output;
 pub mod vietnamese;
@@ -53,6 +55,7 @@ pub mod vietnamese;
 pub use action::{Action, Modifier, Modifiers, NamedKey, ParseActionError};
 pub use engine::{AutoPair, Keyboard, Latch};
 pub use gesture::{Direction, GestureConfig, Gestures, PointerId, PressKind, Trigger};
+pub use japanese::{JapaneseCandidate, JapaneseComposer, JapaneseOptions, KanaScript};
 pub use layout::{
     Arrangement, Block, Key, KeyId, KeyProblem, Keymap, Layer, LayerDef, Layout, LayoutError,
     Section, Swipe,

@@ -20,12 +20,13 @@ category = "Utility"
 short_description = "A developer-focused keyboard and offline calculator."
 long_description = """
 Super Keyboard puts brackets, operators, Esc, Tab, Ctrl, arrows and F-keys where
-programmers need them, with layouts defined as code. Its offline calculator includes
-scientific math, statistics, unit conversion and symbolic tools.
+programmers need them, with layouts defined as code. It includes Vietnamese and offline
+Japanese input, plus a calculator for scientific math, statistics, unit conversion and
+symbolic tools.
 """
 
-# The .deb also installs the Vietnamese input method for IBus, so the physical
-# keyboard types Telex, VNI or VIQR in every application, in sync with the app.
+# The .deb also installs Vietnamese and Japanese IBus sources, so the physical
+# keyboard types in every application, in sync with the app.
 # Build it first: cargo build --release -p super-keyboard-ibus
 [bundle.deb]
 recommends = ["ibus"]
@@ -35,3 +36,4 @@ post_remove_script = "../super-keyboard-ibus/packaging/postrm"
 [bundle.deb.files]
 "/usr/libexec/super-keyboard-ibus" = "../../target/release/super-keyboard-ibus"
 "/usr/share/ibus/component/super-keyboard.xml" = "../super-keyboard-ibus/data/super-keyboard.xml"
+"/usr/share/doc/super-keyboard/THIRD_PARTY_NOTICES.md" = "../../docs/THIRD_PARTY_NOTICES.md"

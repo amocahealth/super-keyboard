@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <component>
   <name>org.freedesktop.IBus.SuperKeyboard</name>
-  <description>Super Keyboard: Vietnamese typing with Telex, VNI or VIQR</description>
+  <description>Super Keyboard: Vietnamese and Japanese typing</description>
   <exec>/usr/lib/super-keyboard/super-keyboard-ibus --ibus</exec>
   <version>0.1.0</version>
   <author>Super Keyboard contributors</author>
@@ -19,6 +19,19 @@
       <icon>super-keyboard</icon>
       <layout>us</layout>
       <symbol>VI</symbol>
+      <setup>/usr/bin/super-keyboard</setup>
+      <rank>0</rank>
+    </engine>
+    <engine>
+      <name>super-keyboard-japanese</name>
+      <longname>Japanese (Super Keyboard)</longname>
+      <description>Romaji to kana and kanji, with offline candidates</description>
+      <language>ja</language>
+      <license>MIT OR Apache-2.0</license>
+      <author>Super Keyboard contributors</author>
+      <icon>super-keyboard</icon>
+      <layout>us</layout>
+      <symbol>JA</symbol>
       <setup>/usr/bin/super-keyboard</setup>
       <rank>0</rank>
     </engine>

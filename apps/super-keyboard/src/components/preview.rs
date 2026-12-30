@@ -1,5 +1,5 @@
 //! What has been typed so far, with the cursor and selection, plus a log of
-//! recent output. The Vietnamese syllable being typed is underlined.
+//! recent output. The active Vietnamese or Japanese composition is underlined.
 
 use dioxus::prelude::*;
 
@@ -10,11 +10,22 @@ const LOG_LINES: usize = 8;
 
 #[component]
 pub fn Preview() -> Element {
-    let state = use_context::<AppState>();
+    let mut state = use_context::<AppState>();
     let show_log = state.config.read().settings.preview.show_log;
     let sink = state.keyboard.sink.read();
     let view = sink.buffer().view();
-    let composing = state.keyboard.vietnamese.read().composing();
+    let (composing, candidates, selected_candidate) = {
+        let japanese = state.keyboard.japanese.read();
+        (
+            if japanese.is_composing() {
+                japanese.composing()
+            } else {
+                state.keyboard.vietnamese.read().composing()
+            },
+            japanese.candidates(),
+            japanese.selected_candidate(),
+        )
+    };
     // The syllable sits just before the cursor while it is being typed.
     let (before, composing) = match view.before.strip_suffix(composing.as_str()) {
         Some(rest) if !composing.is_empty() && view.selected.is_empty() => (rest, composing),
@@ -39,6 +50,21 @@ pub fn Preview() -> Element {
                     Caret {}
                 }
                 "{view.after}"
+            }
+            if !candidates.is_empty() {
+                div { class: "ja-candidates", role: "listbox", aria_label: "Japanese conversion candidates",
+                    for (index, candidate) in candidates.iter().enumerate() {
+                        button {
+                            key: "{index}",
+                            class: if selected_candidate == Some(index) { "ja-candidate selected" } else { "ja-candidate" },
+                            role: "option",
+                            aria_selected: selected_candidate == Some(index),
+                            onclick: move |_| state.keyboard.select_japanese_candidate(index),
+                            span { class: "ja-candidate-surface", "{candidate.surface}" }
+                            span { class: "ja-candidate-reading", "{candidate.reading}" }
+                        }
+                    }
+                }
             }
             if show_log {
                 ol { class: "log", aria_label: "Recent output",

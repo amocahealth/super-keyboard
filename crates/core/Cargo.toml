@@ -12,6 +12,7 @@ authors.workspace = true
 serde.workspace = true
 thiserror.workspace = true
 toml.workspace = true
+jime = "=0.2.0"
 
 [lints]
 workspace = true

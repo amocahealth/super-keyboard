@@ -22,11 +22,12 @@
 [![Discussions](https://img.shields.io/badge/discussions-join-181717.svg?logo=github)](https://github.com/tristanseltec/super-keyboard/discussions)
 
 **Brackets, Esc, Tab, Ctrl and arrows where your thumbs already are.**<br>
-Layouts and themes are plain files. Vietnamese and an offline calculator are built in. One Rust engine for Android and Linux desktops, including CachyOS.
+Layouts and themes are plain files. Vietnamese, Japanese and an offline calculator are built in. One Rust engine for Android and Linux desktops, including CachyOS.
 
 [Getting started](#getting-started) ·
 [Features](#features) ·
 [Tiếng Việt](#tiếng-việt) ·
+[日本語](#日本語) ·
 [Themes](#themes) ·
 [Make it yours](#make-it-yours) ·
 [Codebase](#how-it-works) ·
@@ -42,8 +43,8 @@ Layouts and themes are plain files. Vietnamese and an offline calculator are bui
 > [!NOTE]
 > **Pre-alpha, and moving fast.** The keyboard is feature-complete for v0.1 and types into
 > its own preview and a local calculator; first runs on Linux desktops and Android phones
-> are under way. **Vietnamese types into IBus apps on Ubuntu and CachyOS** with your physical
-> keyboard, through the bundled IBus input method. Typing into other apps with the *on-screen* keys comes
+> are under way. **Vietnamese and Japanese type into IBus apps on Ubuntu and CachyOS**
+> with your physical keyboard, through the bundled IBus input method. Typing into other apps with the *on-screen* keys comes
 > next: the [Android system keyboard](#roadmap) (v0.2), then the [Ubuntu desktop](#roadmap)
 > (v0.3). Now is a great time to [get involved](#contributing).
 
@@ -120,6 +121,7 @@ Layouts and themes are data that can never run code or load anything.
 | **Tiếng Việt** | Telex, VNI and VIQR on the on-screen keys, with a VI / EN switch and live cheat sheets | ✅ Done |
 | | Vietnamese with the physical keyboard in IBus apps on Ubuntu and CachyOS, in sync with the app | ✅ Done |
 | | Shorthand (*gõ tắt*), English auto-restore, per-app VI / EN | 🗺️ v0.5 |
+| **日本語** | Offline romaji → hiragana/katakana → kanji conversion with candidate selection in the app and IBus | ✅ Done |
 | **Science keys** | Greek alphabet (Shift for uppercase), scientific functions, math notation and physical constants | ✅ Done |
 | **Make it yours** | Layouts in TOML ("keyboard as code") with clear, located errors | ✅ Done |
 | | Modular sections (number row, brackets, terminal keys...) switched on or off and reordered per profile | ✅ Done |
@@ -190,11 +192,24 @@ tab, whose cheat sheets are typed by the engine itself:
 - **Your style.** Classic (*hòa, thủy*) or modern (*hoà, thuỷ*) tone placement.
 
 **On your physical keyboard, in every app.** The `.deb` installs **Vietnamese (Super
-Keyboard)**, an IBus input method that uses the same rules and the same settings. Pick it
-with <kbd>Super</kbd>+<kbd>Space</kbd> and type Vietnamese in your terminal, browser and
-editor. GNOME's top bar shows **VI** or **EN** with a menu for the method and tones;
-change them there or in the app, and the other follows within a second. See
+Keyboard)** and **Japanese (Super Keyboard)** IBus input sources. Pick one with
+<kbd>Super</kbd>+<kbd>Space</kbd>; selecting it enables that language and synchronizes its
+settings with the app. See
 [the guide](docs/CUSTOMIZING.md#vietnamese-typing).
+
+## 日本語
+
+The app and the **Japanese (Super Keyboard)** IBus input source support offline Japanese
+composition: type romaji, press
+Space to convert, press Space again to cycle candidates, or choose a candidate in the
+app's preview. The Japanese settings tab chooses hiragana or katakana for kana output.
+In IBus, number keys select candidates and Enter commits the current preedit. Japanese
+and Vietnamese input are mutually exclusive.
+
+The kana-kanji engine is JIME, initialized locally only when conversion is requested.
+No network access or typed-text history is used. See
+[Japanese settings and contributor notes](docs/CUSTOMIZING.md#japanese-input) and the
+[third-party notices](docs/THIRD_PARTY_NOTICES.md).
 
 ## The `dev` layout
 
@@ -370,7 +385,7 @@ dx serve -p super-keyboard --desktop
 </details>
 
 <details>
-<summary><b>📦 Build and install the .deb (app and Vietnamese input method)</b></summary>
+<summary><b>📦 Build and install the .deb (app and Vietnamese/Japanese IBus sources)</b></summary>
 
 ```sh
 cargo build --release -p super-keyboard-ibus      # the IBus engine the .deb ships
@@ -452,20 +467,20 @@ The engine (`crates/core`) has no UI or platform code, so it runs and is tested 
 machine and is shared by every front end. Gesture timing lives in the engine with the clock
 passed in, so long-press and repeat behave the same everywhere. The engine only ever emits
 two things, text such as `"->"` and key chords such as `Ctrl+Shift+T`, and each platform
-implements one small trait to deliver them. Vietnamese is a `Composer` between the two
-that rewrites what is on screen with Backspace and text, so it works with every sink; the
-IBus engine runs the same composer on physical keys and shows the word as pre-edit text.
+implements one small trait to deliver them. Vietnamese and Japanese composers between the
+two rewrite what is on screen with Backspace and text, so they work with every sink; the
+IBus engine runs the same composers on physical keys and shows pre-edit text.
 The hard parts, hosting the UI in an Android IME and typing into other windows on GNOME
 Wayland, are written up with their options in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 | Path | What it is |
 |---|---|
-| [`crates/core`](crates/core) | The engine: layouts, actions, gestures, the keyboard state machine, Vietnamese, output sinks |
+| [`crates/core`](crates/core) | The engine: layouts, actions, gestures, the keyboard state machine, Vietnamese and Japanese composition, output sinks |
 | [`crates/config`](crates/config) | Settings, layouts, themes and profiles from the config directory, with live reload |
 | [`crates/config/themes`](crates/config/themes) | The built-in themes and their JSON schema |
 | [`apps/super-keyboard`](apps/super-keyboard) | The Dioxus app for Linux desktops and Android |
 | [`packaging/arch`](packaging/arch) | CachyOS/Arch package recipe, desktop launcher and IBus component |
-| [`apps/super-keyboard-ibus`](apps/super-keyboard-ibus) | The Vietnamese input method for IBus, with its end-to-end tests |
+| [`apps/super-keyboard-ibus`](apps/super-keyboard-ibus) | Vietnamese and Japanese IBus input sources, with end-to-end tests |
 | [`docs`](docs) | [Architecture](docs/ARCHITECTURE.md), [customizing](docs/CUSTOMIZING.md), the [roadmap](docs/ROADMAP.md) and the [brand](docs/BRAND.md) |
 
 ## Roadmap
@@ -473,8 +488,9 @@ Wayland, are written up with their options in [docs/ARCHITECTURE.md](docs/ARCHIT
 | Milestone | Goal | Status |
 |---|---|---|
 | **v0.1** MVP keyboard | Type a Rust function and Vim commands in the app, on Ubuntu and Android | 🟢 Features done; device runs open |
-| **v0.1** Tiếng Việt | Telex and VNI on screen, and with the physical keyboard in every Ubuntu app | ✅ Done |
-| **v0.2** Android system keyboard | Enable it in Android settings; type into any app, Termux chords and Vietnamese included | 🔜 Next |
+| **v0.1** Tiếng Việt | Telex, VNI and VIQR on screen and through IBus | ✅ Done |
+| **v0.1** 日本語 | Offline romaji-to-kana-to-kanji input in the app and through IBus | ✅ Done |
+| **v0.2** Android system keyboard | Enable it in Android settings; type into any app, with Termux chords, Vietnamese and Japanese | 🔜 Next |
 | **v0.3** Ubuntu desktop keyboard | Type into the focused app on GNOME (Wayland and X11) without taking focus | 🗺️ Planned |
 | **v0.4** Power features | Snippets, macros, per-app profiles, a visual layout editor | 🗺️ Planned |
 | **v0.5** Better Vietnamese | Shorthand, English auto-restore, per-app VI / EN, a Vietnamese UI | 🗺️ Planned |
@@ -571,7 +587,7 @@ like; they can be installed side by side.
 <summary><b>Will it work on Wayland?</b></summary>
 <br>
 
-The Vietnamese input method already does, through IBus. For the on-screen keyboard, that is
+Vietnamese and Japanese input methods already do, through IBus. For the on-screen keyboard, that is
 the goal of v0.3: GNOME on Wayland deliberately stops apps from injecting input or staying
 unfocused, so the plan combines a keyboard window that does not take focus with the IBus
 engine as a sink (and uinput, xdg-desktop-portal or XTest where needed). The options are
@@ -624,7 +640,10 @@ licensed like the code. Writing about Super Keyboard? Use them freely.
 ## Acknowledgements
 
 Super Keyboard is built with [Dioxus](https://dioxuslabs.com), [toml_edit](https://github.com/toml-rs/toml),
-[zbus](https://github.com/dbus2/zbus), [IBus](https://github.com/ibus/ibus) and
+[zbus](https://github.com/dbus2/zbus), [IBus](https://github.com/ibus/ibus), and
+[JIME](https://github.com/takumiymd/jime) for offline kana-kanji conversion. JIME's
+dictionary data is subject to additional licenses; see
+[third-party notices](docs/THIRD_PARTY_NOTICES.md). The project also uses
 [proptest](https://github.com/proptest-rs/proptest). The Telex, VNI and VIQR rules follow
 the conventions Vietnamese typists know from Unikey, its successors and RFC 1456. The brand uses the
 [Ubuntu Sans](https://github.com/canonical/Ubuntu-Sans-fonts) and

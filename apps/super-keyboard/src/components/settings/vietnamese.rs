@@ -318,18 +318,19 @@ fn SystemEngineCard(installed: SystemEngine) -> Element {
         section { class: "vn-system", "data-on": on,
             div { class: "vn-system-head",
                 span { class: "vn-system-badge", if on { "Installed" } else { "Not installed" } }
-                strong { "Type Vietnamese with your physical keyboard in every app" }
+                strong { "Type Vietnamese or Japanese with your physical keyboard in every app" }
             }
             if on {
                 p {
-                    "Pick " strong { "Vietnamese (Super Keyboard)" }
-                    " in your input sources and switch with "
+                    "Pick " strong { "Vietnamese (Super Keyboard)" } " for this input method; the "
+                    strong { "Japanese (Super Keyboard)" } " source is available too."
+                    " Switch with "
                     kbd { "Super" } " + " kbd { "Space" }
-                    ". It uses the settings on this tab, and the two stay in sync: the VI button here and the VI / EN menu in the top bar of the desktop change both."
+                    ". It uses the settings on this tab, and the two stay in sync: the VI button here and the desktop input indicator change both."
                 }
             } else {
                 p {
-                    "Install the Vietnamese input method for IBus: it comes with the "
+                    "Install the Vietnamese and Japanese input sources for IBus: they come with the "
                     code { ".deb" } ", or from the source run "
                     code { "apps/super-keyboard-ibus/install.sh" }
                     ". It types with these same settings in every application, and stays in sync with this app."

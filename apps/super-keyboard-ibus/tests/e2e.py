@@ -88,8 +88,12 @@ def type_keys(keys, state=0):
 if os.environ.get("E2E_MODE") == "component":
     listed = [e.get_name() for e in bus.list_engines()]
     check("component file lists the engine", "super-keyboard" in listed, True)
-    desc = bus.get_engines_by_names(["super-keyboard"])
-    check("language and name", [(d.get_language(), d.get_longname()) for d in desc], [("vi", "Vietnamese (Super Keyboard)")])
+    desc = bus.get_engines_by_names(["super-keyboard", "super-keyboard-japanese"])
+    check(
+        "language and names",
+        [(d.get_language(), d.get_longname()) for d in desc],
+        [("vi", "Vietnamese (Super Keyboard)"), ("ja", "Japanese (Super Keyboard)")],
+    )
 
 ctx.focus_in()
 # As GNOME does when you pick the input source. (An engine registered at run
@@ -123,6 +127,16 @@ check("menu writes enabled = false", "enabled = false" in saved, True)
 check("settings keep their comments", saved.startswith("# kept"), True)
 check("indicator shows EN", props["InputMode"].get_symbol().get_text(), "EN")
 check("English passes keys", type_keys("vie65t"), ("vie65t", ""))
+
+# The Japanese source selects and enables offline romaji-to-kanji input.
+check("Japanese engine set", bus.set_global_engine("super-keyboard-japanese"), True)
+pump(1.0)
+check("indicator shows JA", props.get("InputMode") and props["InputMode"].get_symbol().get_text(), "JA")
+check("Japanese pre-edit", type_keys("nihon"), ("", "にほん"))
+check("Japanese conversion", type_keys(" "), ("", "日本"))
+check("Japanese candidate selection", type_keys("1"), ("", "日本"))
+check("Japanese commits", type_keys("\n"), ("日本⏎", ""))
+check("Japanese mode is shared", "[japanese]\nenabled = true" in SETTINGS.read_text(), True)
 
 ctx.focus_out()
 pump()

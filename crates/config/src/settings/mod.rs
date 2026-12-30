@@ -32,6 +32,10 @@
 //! telex-brackets = false # Telex: [ and ] type ơ and ư
 //! unicode-form = "nfc"  # "nfc" (ệ is one character) or "nfd" (e and its marks)
 //!
+//! [japanese]
+//! enabled = true        # type Japanese with romaji and offline kana-kanji conversion
+//! script = "hiragana"   # "hiragana" or "katakana"
+//!
 //! [style.dark]
 //! accent = "#ff9e64"
 //!
@@ -57,7 +61,7 @@ pub use error::SettingsError;
 
 use std::{fmt, time::Duration};
 
-use super_keyboard_core::{Arrangement, GestureConfig, VietnameseOptions};
+use super_keyboard_core::{Arrangement, GestureConfig, JapaneseOptions, VietnameseOptions};
 
 use crate::{profile::ProfileSpec, style::Style, theme::Appearance};
 
@@ -72,6 +76,8 @@ pub struct Settings {
     pub preview: PreviewSettings,
     /// Telex, VNI or VIQR typing: `[vietnamese]`.
     pub vietnamese: VietnameseOptions,
+    /// Romaji composition and offline kana-kanji conversion: `[japanese]`.
+    pub japanese: JapaneseOptions,
     pub style: Style,
     /// The order of the profile menu, and which profiles it hides.
     pub menu: Arrangement,

@@ -35,7 +35,7 @@ PreviewSink  Android sink          Linux uinput sink          Linux portal sink 
 | `crates/core/layouts/` | Built-in layouts. `dev.toml` is the default. |
 | `crates/config` | `super-keyboard-config`: the config directory, `settings.toml` (parse, validate, save with comments kept), themes and style overrides, the layout and theme libraries, and reload with last-good fallback. No UI dependency. |
 | `crates/config/themes/` | Built-in themes as JSON, and `theme.schema.json` for editors. |
-| `apps/super-keyboard-ibus` | `super-keyboard-ibus`: the Vietnamese input method for IBus. Physical-keyboard typing in every app, with the core's Telex, VNI and VIQR rules and the app's `[vietnamese]` settings. Talks to IBus over D-Bus with `zbus`; `tests/e2e.sh` checks it through a private `ibus-daemon`. |
+| `apps/super-keyboard-ibus` | `super-keyboard-ibus`: the Vietnamese and Japanese input methods for IBus. Physical-keyboard typing in every app, with shared settings and the core composition rules. Talks to IBus over D-Bus with `zbus`; `tests/e2e.sh` checks it through a private `ibus-daemon`. |
 | `apps/super-keyboard` | The Dioxus app. Cargo features `desktop` (default), `mobile` (Android) and `web` (browser preview for layout work). |
 | `docs/` | This document, the [roadmap](ROADMAP.md) and the [customizing guide](CUSTOMIZING.md). |
 | *planned* `crates/sink-linux` | uinput, portal and XTest output for Ubuntu. |
@@ -120,12 +120,18 @@ Backspace, it needs nothing from a platform sink. The syllable is written precom
 (NFC) or, with `unicode-form = "nfd"`, as letters followed by combining marks; the
 difference is counted in code points, one Backspace each.
 
-The physical keyboard takes another route to the same rules. `super-keyboard-ibus` is
-an IBus engine: IBus hands it every key in every application, and it uses the composer's
-key-level API (`push_key`, `backspace`, `take`) to show the syllable as pre-edit text
-and commit it when it ends. It shares `[vietnamese]` with the app through
-`settings.toml`, reading it every second and writing it from the desktop's input menu,
-so the on-screen and physical keyboards always type the same way.
+**Japanese composition is a separate core path.** `japanese::JapaneseComposer` holds the
+romaji reading, kana/kanji conversion segment and candidate selection. It uses JIME's
+offline converter lazily; hiragana/katakana display is a setting independent of the
+reading. The on-screen adapter translates composition changes into Backspaces and text,
+while IBus displays pre-edit text, cycles candidates with Space and selects with number
+keys. The app preview exposes candidates directly. The shared `[japanese]` settings are
+mutually exclusive with `[vietnamese]`; dictionary and romaji corrections remain in the
+upstream JIME data rather than being duplicated in either host.
+
+The physical keyboard takes the same core rules through IBus. It reads shared settings
+from `settings.toml` and the desktop menu updates them, so the app and physical input
+stay in sync.
 
 **Sinks are the platform boundary.** `OutputSink::emit(Output)` is the only interface a
 platform backend implements. `PreviewSink` (an in-app text buffer and event log) is the

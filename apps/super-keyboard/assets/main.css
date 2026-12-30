@@ -241,6 +241,42 @@ code {
     }
 }
 
+.ja-candidates {
+    display: flex;
+    flex-shrink: 0;
+    flex-direction: column;
+    gap: 4px;
+    width: min(28%, 240px);
+    min-width: 120px;
+    max-height: 100%;
+    overflow: auto;
+}
+
+.ja-candidate {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 8px;
+    border: 1px solid var(--key-pressed);
+    border-radius: var(--radius);
+    background: var(--panel);
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.ja-candidate.selected {
+    border-color: var(--accent);
+    background: var(--key-special);
+}
+
+.ja-candidate-reading {
+    color: var(--muted);
+    font-size: var(--font-size-tiny);
+}
+
 /* ---- Calculator --------------------------------------------------------- */
 
 .calculator {
@@ -643,7 +679,7 @@ code {
 
 /* ---- Vietnamese typing ------------------------------------------------- */
 
-/* The VI / EN switch in the top bar. */
+/* Language switches in the top bar. */
 .lang-toggle {
     display: inline-flex;
     flex-shrink: 0;
@@ -709,7 +745,8 @@ code {
     gap: 14px;
 }
 
-.vn-hero {
+.vn-hero,
+.ja-hero {
     display: flex;
     align-items: center;
     gap: 16px;
@@ -724,30 +761,35 @@ code {
     );
 }
 
-.vn-hero[data-on="true"] {
+.vn-hero[data-on="true"],
+.ja-hero[data-on="true"] {
     border-color: color-mix(in srgb, var(--accent) 55%, var(--key-pressed));
 }
 
-.vn-hero-text {
+.vn-hero-text,
+.ja-hero-text {
     display: flex;
     flex-direction: column;
     gap: 4px;
     min-width: 0;
 }
 
-.vn-title {
+.vn-title,
+.ja-title {
     margin: 0;
     font-size: calc(var(--font-size) * 1.5);
     font-weight: 700;
     letter-spacing: -0.01em;
 }
 
-.vn-subtitle {
+.vn-subtitle,
+.ja-subtitle {
     margin: 0;
     color: var(--muted);
 }
 
-.vn-status {
+.vn-status,
+.ja-status {
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -756,14 +798,16 @@ code {
     font-weight: 600;
 }
 
-.vn-dot {
+.vn-dot,
+.ja-dot {
     width: 8px;
     height: 8px;
     border-radius: 50%;
     background: var(--muted);
 }
 
-.vn-hero[data-on="true"] .vn-dot {
+.vn-hero[data-on="true"] .vn-dot,
+.ja-hero[data-on="true"] .ja-dot {
     background: var(--accent);
     box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent);
 }

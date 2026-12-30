@@ -1,5 +1,5 @@
-//! The settings panel: tabs for general settings, Vietnamese typing, themes,
-//! the sections of the active profile, and the profiles and their menu.
+//! The settings panel: tabs for general settings, Vietnamese and Japanese
+//! typing, themes, the sections of the active profile, and profiles.
 //!
 //! Changes apply at once and are saved to `settings.toml`, keeping the file's
 //! comments. Styles, themes and layouts are edited as files; the panel says
@@ -7,6 +7,7 @@
 
 mod fields;
 mod general;
+mod japanese;
 mod profiles;
 mod sections;
 mod themes;
@@ -16,6 +17,7 @@ use dioxus::prelude::*;
 
 use crate::state::AppState;
 use general::GeneralSettings;
+use japanese::JapaneseSettings;
 use profiles::ProfilesEditor;
 use sections::SectionsEditor;
 use themes::ThemesEditor;
@@ -26,15 +28,17 @@ use vietnamese::VietnameseSettings;
 enum Tab {
     General,
     Vietnamese,
+    Japanese,
     Themes,
     Sections,
     Profiles,
 }
 
 impl Tab {
-    const ALL: [Self; 5] = [
+    const ALL: [Self; 6] = [
         Self::General,
         Self::Vietnamese,
+        Self::Japanese,
         Self::Themes,
         Self::Sections,
         Self::Profiles,
@@ -44,6 +48,7 @@ impl Tab {
         match self {
             Self::General => "General",
             Self::Vietnamese => "Tiếng Việt",
+            Self::Japanese => "日本語",
             Self::Themes => "Themes",
             Self::Sections => "Sections",
             Self::Profiles => "Profiles",
@@ -82,6 +87,7 @@ pub fn SettingsPanel() -> Element {
             match tab() {
                 Tab::General => rsx! { GeneralSettings {} },
                 Tab::Vietnamese => rsx! { VietnameseSettings {} },
+                Tab::Japanese => rsx! { JapaneseSettings {} },
                 Tab::Themes => rsx! { ThemesEditor {} },
                 Tab::Sections => rsx! { SectionsEditor {} },
                 Tab::Profiles => rsx! { ProfilesEditor {} },

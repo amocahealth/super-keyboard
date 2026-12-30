@@ -121,6 +121,10 @@ telex-w = true        # Telex: a w with no vowel to mark types ư ("tw" is "tư"
 telex-brackets = false # Telex: [ types ơ and ] types ư
 unicode-form = "nfc"  # "nfc" (ệ is one character) or "nfd" (e and its marks)
 
+[japanese]            # see Japanese input below
+enabled = false       # the JA button in the top bar switches this
+script = "hiragana"   # "hiragana" or "katakana"
+
 [style]               # changes to every theme
 radius = "8px"
 key-font-family = "Fira Code, monospace"
@@ -456,6 +460,36 @@ itself, so they always match what the keys do.
   `telex-w` or `telex-brackets` and ignores `settings.toml` until it is updated: it keeps
   the settings it had, or starts with the defaults. It never writes over the file.
 
+## Japanese input
+
+Enable Japanese from the **JA** button or **Settings → 日本語**, or select **Japanese
+(Super Keyboard)** as the IBus source. Type romaji; the preedit shows kana in the selected
+script. Space converts the reading to kanji and cycles through the current segment's
+candidates. Enter commits. The app shows candidate surfaces and readings in its preview,
+where a candidate can be selected directly. IBus uses Space to cycle and `1`–`9` to select
+a candidate. Backspace edits the reading; Backspace after a conversion returns to kana
+first. Japanese and Vietnamese modes cannot both be enabled.
+
+```toml
+[japanese]
+enabled = true
+script = "hiragana" # or "katakana"
+```
+
+Conversion uses JIME's bundled dictionary locally; it does not send text to a service or
+save a learned history. The integration separates composition and candidate state in
+`crates/core/src/japanese.rs`, kana display in `crates/core/src/japanese/kana.rs`, the
+converter boundary in `crates/core/src/japanese/conversion.rs`, and host key handling in
+`apps/super-keyboard-ibus/src/keys.rs`. Kana script selection is an option, not part of
+the romaji reading or candidate identity.
+
+Romaji readings and dictionary entries currently come from JIME 0.2.0 rather than a
+project-owned table. To improve a reading or conversion, file or contribute a correction
+to [JIME](https://github.com/takumiymd/jime), then add a small regression case to the
+Japanese core tests when updating this project's adapter or dependency. This keeps
+language data and host behavior independently correctable. License and data attribution
+are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
 ### Vietnamese letters on the keyboard
 
 To type Vietnamese without Telex or VNI, switch on the **Vietnamese letters** section
@@ -485,10 +519,9 @@ from it ends the syllable being typed.
 
 ### With the physical keyboard, in every app (Ubuntu)
 
-The **Vietnamese (Super Keyboard)** input method types Telex, VNI or VIQR with your physical
-keyboard in every application: terminals, browsers, editors, office apps. It is an IBus
-engine (`apps/super-keyboard-ibus`) that uses the same rules and **the same
-`[vietnamese]` settings** as the on-screen keyboard:
+The **Vietnamese (Super Keyboard)** and **Japanese (Super Keyboard)** input sources type
+with your physical keyboard in every application: terminals, browsers, editors, office
+apps. Both are IBus engines in `apps/super-keyboard-ibus` and share the app's settings:
 
 - Switch **VI / EN**, the method (Telex, VNI or VIQR), the tone style or the spelling check in the app,
   and the input method follows within a second; switch them from the **VI / EN menu
@@ -497,19 +530,22 @@ engine (`apps/super-keyboard-ibus`) that uses the same rules and **the same
 - The syllable being typed is shown underlined in the application and committed at a
   space, punctuation, Enter, an arrow or a shortcut (`Ctrl+S` saves the finished word).
   Backspace edits the syllable while it is underlined.
+- Select **Japanese (Super Keyboard)** to enable Japanese; Space converts and cycles
+  candidates, number keys select them, and Enter commits.
 - **Super+Space** switches between it and your other input sources.
 
 Install it with the `.deb` (it ships the engine), or from the source:
 
 ```sh
-apps/super-keyboard-ibus/install.sh              # builds, installs (sudo), adds the input source
+apps/super-keyboard-ibus/install.sh              # builds, installs (sudo), adds both sources
 apps/super-keyboard-ibus/install.sh --uninstall
 ```
 
 The installer puts the engine in `/usr/libexec/super-keyboard-ibus` and its component
-file in `/usr/share/ibus/component/`, restarts IBus and adds the input source to GNOME.
+file in `/usr/share/ibus/component/`, restarts IBus and adds both input sources to GNOME.
 After installing the `.deb`, run `ibus restart` (or log out and in), then add
-**Vietnamese (Super Keyboard)** in **Settings → Keyboard → Input Sources**.
+**Vietnamese (Super Keyboard)** or **Japanese (Super Keyboard)** in
+**Settings → Keyboard → Input Sources**.
 
 To try it without installing, run `target/release/super-keyboard-ibus --register` and
 then `ibus engine super-keyboard`; `ibus engine xkb:us::eng` switches back.
